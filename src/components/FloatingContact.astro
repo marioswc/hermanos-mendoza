@@ -1,0 +1,85 @@
+---
+import PhoneIcon from "@/assets/icons/phone-icon.svg";
+import WhatsAppIcon from "@/assets/icons/whatsapp-icon.svg";
+import { SITE } from "@/data/site";
+---
+
+<aside
+	id="floating-contact"
+	aria-label="Contacto rápido"
+	class="fixed right-4 bottom-4 z-50 flex flex-col items-end gap-3"
+>
+	<div
+		id="fab-menu"
+		hidden
+		class="hidden min-w-[228px] origin-bottom-right gap-0.5 rounded-[22px] border border-line bg-nav-bg p-2 text-ink backdrop-blur-[24px] backdrop-saturate-[180%] animate-[pop_0.24s_var(--ease-brand)]"
+	>
+		<a
+			href={SITE.whatsappHref}
+			target="_blank"
+			rel="noopener noreferrer"
+			class="group flex min-h-[50px] items-center gap-3 rounded-[14px] px-3.5 font-medium text-ink no-underline transition duration-200 hover:-translate-x-0.5 hover:bg-seg-bg"
+		>
+			<WhatsAppIcon
+				class="size-5.5 flex-none transition duration-200 group-hover:scale-110 group-hover:text-accent"
+				aria-hidden="true"
+			/>
+			<span>WhatsApp</span>
+		</a>
+
+		<a
+			href={SITE.phoneHref}
+			class="group flex min-h-[50px] items-center gap-3 rounded-[14px] px-3.5 font-medium text-ink no-underline transition duration-200 hover:-translate-x-0.5 hover:bg-seg-bg"
+		>
+			<PhoneIcon
+				class="size-5.5 flex-none transition duration-200 group-hover:scale-110 group-hover:text-accent"
+				aria-hidden="true"
+			/>
+			<span>Llamar</span>
+		</a>
+	</div>
+
+	<button
+		id="fab-toggle"
+		type="button"
+		aria-expanded="false"
+		aria-controls="fab-menu"
+		aria-label="Contactarnos"
+		class="flex size-[58px] cursor-pointer items-center justify-center gap-2.5 rounded-full border border-bone/40 bg-navy/92 text-base font-semibold tracking-[-0.01em] text-bone backdrop-blur-lg backdrop-saturate-[180%] transition duration-300 ease-brand hover:-translate-y-0.5 hover:bg-navy-hover/95 hover:shadow-[0_16px_32px_-14px_rgba(17,31,52,0.7)] active:scale-96 sm:h-14 sm:w-auto sm:pr-5.5 sm:pl-4.5"
+	>
+		<WhatsAppIcon
+			class="size-6 flex-none transition-transform duration-300 ease-brand"
+			aria-hidden="true"
+		/>
+		<span class="hidden sm:inline">Contáctanos</span>
+	</button>
+</aside>
+
+<script>
+	const root = document.getElementById("floating-contact");
+	const toggle = document.getElementById("fab-toggle");
+	const menu = document.getElementById("fab-menu");
+
+	if (root && toggle && menu) {
+		let isOpen = false;
+
+		const setOpen = (open: boolean) => {
+			isOpen = open;
+			menu.hidden = !open;
+			menu.classList.toggle("hidden", !open);
+			menu.classList.toggle("grid", open);
+			toggle.setAttribute("aria-expanded", String(open));
+		};
+
+		toggle.addEventListener("click", () => setOpen(!isOpen));
+		document.addEventListener("click", (event) => {
+			if (!root.contains(event.target as Node)) setOpen(false);
+		});
+		document.addEventListener("keydown", (event) => {
+			if (event.key === "Escape" && isOpen) {
+				setOpen(false);
+				toggle.focus();
+			}
+		});
+	}
+</script>
