@@ -1,0 +1,135 @@
+---
+import FacebookIcon from "@/assets/icons/facebook-icon.svg";
+import InstagramIcon from "@/assets/icons/instagram-icon.svg";
+import WhatsAppIcon from "@/assets/icons/whatsapp-icon.svg";
+import { SITE } from "@/data/site";
+
+const currentYear = new Date().getFullYear();
+---
+
+<footer class="border-t-2 border-accent/60 bg-navy text-bone">
+	<div class="wrap py-14 sm:py-16">
+		<div
+			class="grid grid-cols-1 gap-10 md:grid-cols-[1.5fr_1fr_1fr] md:gap-12"
+		>
+			<!-- Brand summary -->
+			<div class="max-w-[34ch]">
+				<a
+					href="#inicio"
+					class="font-display text-2xl font-bold tracking-[-0.03em] text-bone no-underline"
+				>
+					{SITE.name}
+				</a>
+				<p class="mt-1 text-xs font-semibold tracking-[0.14em] text-accent uppercase">
+					{SITE.tagline} a la medida
+				</p>
+				<p class="mt-4 text-sm leading-relaxed text-bone/70">
+					Fabricamos, pintamos e instalamos cocinas, puertas, closets y muebles
+					hechos en taller para durar años en tu espacio.
+				</p>
+			</div>
+
+			<!-- Quick navigation -->
+			<div>
+				<h2
+					class="font-display text-xs font-semibold tracking-[0.14em] text-bone/50 uppercase"
+				>
+					Navegación
+				</h2>
+				<ul class="mt-4 grid list-none gap-2.5 p-0 text-sm">
+					{
+						SITE.navLinks.map((link) => (
+							<li>
+								<a
+									href={link.href}
+									class="text-bone/80 no-underline transition-colors duration-200 hover:text-accent"
+								>
+									{link.label}
+								</a>
+							</li>
+						))
+					}
+					<li>
+						<a
+							href="#preguntas"
+							class="text-bone/80 no-underline transition-colors duration-200 hover:text-accent"
+						>
+							Preguntas frecuentes
+						</a>
+					</li>
+				</ul>
+			</div>
+
+			<!-- Direct contact and social links -->
+			<div>
+				<h2
+					class="font-display text-xs font-semibold tracking-[0.14em] text-bone/50 uppercase"
+				>
+					Contacto y redes
+				</h2>
+
+				<a
+					href={SITE.phoneHref}
+					class="mt-4 inline-block font-display text-lg font-semibold tracking-[-0.02em] text-bone no-underline transition-colors duration-200 hover:text-accent"
+				>
+					{SITE.phoneDisplay}
+				</a>
+
+				<ul class="mt-4 flex list-none flex-wrap gap-2.5 p-0">
+					<li>
+						<a
+							href={SITE.whatsappHref}
+							target="_blank"
+							rel="noopener noreferrer"
+							aria-label="WhatsApp"
+							class="inline-flex h-10 items-center gap-2 rounded-full border border-bone/20 px-3.5 text-sm text-bone/85 no-underline transition duration-200 hover:border-accent hover:bg-accent/15 hover:text-bone"
+						>
+							<WhatsAppIcon class="size-4.5 flex-none" aria-hidden="true" />
+							<span>WhatsApp</span>
+						</a>
+					</li>
+					{
+						SITE.socials.map((social) => (
+							<li>
+								<a
+									href={social.href}
+									target="_blank"
+									rel="noopener noreferrer"
+									aria-label={social.name}
+									class="inline-flex h-10 items-center gap-2 rounded-full border border-bone/20 px-3.5 text-sm text-bone/85 no-underline transition duration-200 hover:border-accent hover:bg-accent/15 hover:text-bone"
+								>
+									{social.name === "Instagram" ? (
+										<InstagramIcon class="size-4.5 flex-none" aria-hidden="true" />
+									) : (
+										<FacebookIcon class="size-4.5 flex-none" aria-hidden="true" />
+									)}
+									<span>{social.name}</span>
+								</a>
+							</li>
+						))
+					}
+				</ul>
+			</div>
+		</div>
+
+		<!-- Copyright & developer credit -->
+		<div
+			class="mt-12 flex flex-col justify-between gap-4 border-t border-bone/12 pt-6 text-xs leading-relaxed text-bone/55 sm:flex-row sm:items-center"
+		>
+			<p>
+				© {currentYear} {SITE.name}. Todos los derechos reservados.
+			</p>
+			<p>
+				Desarrollado por{" "}
+				<a
+					href={SITE.developer.href}
+					target="_blank"
+					rel="noopener noreferrer"
+					class="font-medium text-bone/85 no-underline transition-colors duration-200 hover:text-accent"
+				>
+					{SITE.developer.name}
+				</a>
+			</p>
+		</div>
+	</div>
+</footer>

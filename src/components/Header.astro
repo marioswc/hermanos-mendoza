@@ -1,0 +1,143 @@
+---
+import ArrowUpRightIcon from "@/assets/icons/arrow-up-right.svg";
+import { SITE } from "@/data/site";
+---
+
+<header
+	id="site-header"
+	data-scrolled="false"
+	class="sticky top-0 z-40 border-b border-transparent bg-transparent transition-[background-color,border-color,backdrop-filter] duration-300 ease-brand data-[scrolled=true]:border-line data-[scrolled=true]:bg-nav-bg data-[scrolled=true]:backdrop-blur-[22px] data-[scrolled=true]:backdrop-saturate-[180%]"
+>
+	<div
+		class="wrap grid h-[72px] grid-cols-[1fr_auto] items-center gap-3 md:grid-cols-[1fr_auto_1fr] md:gap-5"
+	>
+		<a
+			href="#inicio"
+			class="font-display text-[0.95rem] font-bold tracking-[-0.03em] whitespace-nowrap text-ink no-underline sm:text-lg"
+		>
+			{SITE.name}
+		</a>
+
+		<nav
+			class="hidden items-center gap-8 text-sm tracking-[-0.01em] md:flex lg:gap-11"
+			aria-label="Principal"
+		>
+			{
+				SITE.navLinks.map((link) => (
+					<a
+						href={link.href}
+						class="group relative py-1 text-ink/82 no-underline transition-colors duration-200 hover:text-accent-text hover:opacity-100"
+					>
+						{link.label}
+						<span
+							aria-hidden="true"
+							class="absolute inset-x-0 bottom-0 h-[1.5px] origin-left scale-x-0 bg-accent transition-transform duration-300 ease-brand group-hover:scale-x-100"
+						/>
+					</a>
+				))
+			}
+		</nav>
+
+		<div class="flex items-center justify-end gap-2">
+			<a
+				href={SITE.whatsappHref}
+				target="_blank"
+				rel="noopener noreferrer"
+				class="group inline-flex min-h-[36px] items-center gap-2.5 rounded-full border-[1.5px] border-btn-bg bg-btn-bg py-0 pr-1.5 pl-4 text-sm font-medium tracking-[-0.02em] text-btn-fg no-underline transition duration-300 ease-brand hover:-translate-y-0.5 hover:border-btn-bg-hover hover:bg-btn-bg-hover active:scale-97"
+			>
+				<span>Cotizar</span>
+				<span
+					aria-hidden="true"
+					class="grid size-[26px] place-items-center rounded-full bg-btn-fg text-btn-bg"
+				>
+					<ArrowUpRightIcon
+						class="size-3.5 transition-transform duration-300 ease-brand group-hover:rotate-45"
+					/>
+				</span>
+			</a>
+
+			<button
+				id="burger-btn"
+				type="button"
+				aria-label="Menú"
+				aria-expanded="false"
+				aria-controls="mobile-menu"
+				class="relative grid size-10 cursor-pointer place-items-center border-0 bg-transparent text-ink md:hidden"
+			>
+				<span
+					data-line="top"
+					class="absolute inset-x-3 top-[18px] h-[1.5px] bg-current transition-all duration-250"
+				></span>
+				<span
+					data-line="bottom"
+					class="absolute inset-x-3 top-[25px] h-[1.5px] bg-current transition-all duration-250"
+				></span>
+			</button>
+		</div>
+	</div>
+</header>
+
+<nav
+	id="mobile-menu"
+	aria-label="Menú móvil"
+	hidden
+	class="fixed inset-x-0 top-[72px] bottom-0 z-39 overflow-auto bg-paper px-[var(--gutter)] pt-3 pb-10"
+>
+	{
+		SITE.navLinks.map((link) => (
+			<a
+				href={link.href}
+				class="block border-b border-line py-4 font-display text-[clamp(1.7rem,7vw,2.3rem)] font-bold tracking-[-0.03em] text-ink no-underline"
+			>
+				{link.label}
+			</a>
+		))
+	}
+</nav>
+
+<script>
+	const header = document.getElementById("site-header");
+	const burger = document.getElementById("burger-btn");
+	const menu = document.getElementById("mobile-menu");
+	let isOpen = false;
+
+	const updateHeader = () => {
+		if (!header) return;
+		header.dataset.scrolled = String(window.scrollY >= 40 || isOpen);
+	};
+
+	updateHeader();
+	window.addEventListener("scroll", updateHeader, { passive: true });
+
+	if (burger && menu) {
+		const topLine = burger.querySelector<HTMLElement>('[data-line="top"]');
+		const bottomLine = burger.querySelector<HTMLElement>('[data-line="bottom"]');
+
+		const setOpen = (open: boolean) => {
+			isOpen = open;
+			menu.hidden = !open;
+			menu.classList.toggle("hidden", !open);
+			burger.setAttribute("aria-expanded", String(open));
+			document.body.classList.toggle("lock", open);
+			updateHeader();
+
+			if (topLine && bottomLine) {
+				topLine.style.top = open ? "21.5px" : "18px";
+				topLine.style.transform = open ? "rotate(45deg)" : "";
+				bottomLine.style.top = open ? "21.5px" : "25px";
+				bottomLine.style.transform = open ? "rotate(-45deg)" : "";
+			}
+		};
+
+		burger.addEventListener("click", () => setOpen(!isOpen));
+		menu.addEventListener("click", (event) => {
+			if ((event.target as Element).closest("a")) setOpen(false);
+		});
+		window.addEventListener("keydown", (event) => {
+			if (event.key === "Escape" && isOpen) setOpen(false);
+		});
+		window.matchMedia("(min-width: 768px)").addEventListener("change", (event) => {
+			if (event.matches) setOpen(false);
+		});
+	}
+</script>

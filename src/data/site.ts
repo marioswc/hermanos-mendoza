@@ -45,9 +45,8 @@ export const SITE = {
     { label: "Contacto", href: "#contacto" },
   ],
   developer: {
-    name: "marioswc",
-    href: "https://github.com/marioswc",
-    reason: "para mostrar el oficio y el trabajo a la medida de Hermanos Mendoza",
+    name: "mariosdev.me",
+    href: "https://www.mariosdev.me",
   },
 } as const;
 
