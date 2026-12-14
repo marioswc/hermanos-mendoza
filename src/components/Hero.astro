@@ -1,0 +1,122 @@
+---
+import { Image } from "astro:assets";
+import ArrowUpRightIcon from "@/assets/icons/arrow-up-right.svg";
+import heroChair from "@/assets/images/hero-chair.png";
+import { SITE } from "@/data/site";
+---
+
+<section class="overflow-hidden bg-paper" aria-labelledby="hero-title">
+	<div
+		id="hero-stage"
+		class="relative mx-auto flex min-h-[calc(100svh-72px)] w-full max-w-[1440px] flex-col justify-center px-[var(--gutter)] py-6 lg:block lg:h-[clamp(560px,56vw,820px)] lg:min-h-[calc(100svh-72px)] lg:pt-[clamp(16px,2.6vw,36px)] lg:pb-0"
+	>
+		<div class="relative lg:contents">
+			<h1
+				id="hero-title"
+				class="relative z-10 m-0 text-center font-display text-[17vw] leading-[0.88] font-bold tracking-[-0.055em] text-ink select-none sm:text-[9.6vw] sm:leading-[0.9]"
+			>
+				<span
+					class="inline-flex flex-col items-center whitespace-nowrap sm:flex-row sm:gap-[0.22em]"
+				>
+					<span>Hermanos</span>
+					<span>Mendoza</span>
+				</span>
+			</h1>
+
+			<figure
+				class="pointer-events-none relative z-20 mx-auto -mt-5 w-[min(86%,430px)] select-none sm:-mt-5 lg:absolute lg:bottom-[clamp(12px,2vw,28px)] lg:left-1/2 lg:m-0 lg:h-[82%] lg:w-auto lg:-translate-x-1/2"
+			>
+				<Image
+					src={heroChair}
+					alt="Silla de madera a la medida fabricada por Hermanos Mendoza"
+					widths={[460, 760, 1080]}
+					sizes="(min-width: 1024px) 580px, 86vw"
+					format="webp"
+					loading="eager"
+					fetchpriority="high"
+					decoding="async"
+					draggable="false"
+					class="pointer-events-none block size-full object-contain object-bottom select-none"
+				/>
+			</figure>
+		</div>
+
+		<div
+			class="relative z-30 mt-5 flex items-end lg:absolute lg:inset-x-[var(--gutter)] lg:bottom-[clamp(28px,4.5vw,56px)] lg:mt-0"
+		>
+			<div class="grid max-w-[34ch] justify-items-start gap-4">
+				<p
+					class="group/copy cursor-default border-l-2 border-accent pl-3.5 text-[0.95rem] leading-[1.5] font-medium tracking-[-0.015em] text-ink lg:text-[clamp(0.95rem,1.15vw,1.0625rem)]"
+				>
+					<span
+						class="inline transition-[filter,opacity] duration-300 ease-brand group-hover/copy:opacity-55 group-hover/copy:blur-[1px] motion-reduce:transition-none"
+					>
+						Fabricamos, pintamos e instalamos{" "}
+					</span>
+					<strong class="font-semibold text-accent-text">
+						cocinas, puertas, closets y muebles a la medida
+					</strong>
+					<span
+						class="inline transition-[filter,opacity] duration-300 ease-brand group-hover/copy:opacity-55 group-hover/copy:blur-[1px] motion-reduce:transition-none"
+					>
+						. Un solo equipo,{" "}
+					</span>
+					<strong
+						class="font-semibold text-ink underline decoration-accent/60 decoration-2 underline-offset-4"
+					>
+						un presupuesto claro
+					</strong>
+					<span
+						class="inline transition-[filter,opacity] duration-300 ease-brand group-hover/copy:opacity-55 group-hover/copy:blur-[1px] motion-reduce:transition-none"
+					>
+						.
+					</span>
+				</p>
+
+				<a
+					href={SITE.whatsappHref}
+					target="_blank"
+					rel="noopener noreferrer"
+					class="group inline-flex min-h-[46px] items-center gap-3.5 rounded-full border-[1.5px] border-btn-bg bg-btn-bg py-1 pr-1.5 pl-5.5 text-[1.125rem] font-medium tracking-[-0.02em] text-btn-fg no-underline transition duration-300 ease-brand hover:-translate-y-0.5 hover:border-btn-bg-hover hover:bg-btn-bg-hover hover:shadow-[0_12px_24px_-12px_rgba(17,31,52,0.5)] active:scale-97"
+				>
+					<span>Cotizar</span>
+					<span
+						aria-hidden="true"
+						class="grid size-[32px] place-items-center rounded-full bg-btn-fg text-btn-bg"
+					>
+						<ArrowUpRightIcon
+							class="size-4 transition-transform duration-300 ease-brand group-hover:rotate-45"
+						/>
+					</span>
+				</a>
+			</div>
+		</div>
+	</div>
+</section>
+
+<script>
+	// Fit hero display title edge-to-edge inside its container
+	const stage = document.getElementById("hero-stage");
+	const title = document.getElementById("hero-title");
+	const label = title?.firstElementChild as HTMLElement | null;
+
+	if (stage && title && label) {
+		const fitTitle = () => {
+			const styles = getComputedStyle(stage);
+			const availableWidth =
+				stage.clientWidth -
+				parseFloat(styles.paddingLeft) -
+				parseFloat(styles.paddingRight);
+
+			title.style.fontSize = "100px";
+			const labelWidth = label.getBoundingClientRect().width;
+			if (labelWidth > 0) {
+				title.style.fontSize = `${Math.floor(((100 * availableWidth) / labelWidth) * 10) / 10}px`;
+			}
+		};
+
+		fitTitle();
+		window.addEventListener("resize", fitTitle);
+		document.fonts?.ready.then(fitTitle);
+	}
+</script>
