@@ -50,13 +50,7 @@
     scroll-behavior: smooth;
     scroll-padding-top: calc(72px + env(safe-area-inset-top, 0px));
     -webkit-text-size-adjust: 100%;
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-  }
-
-  html::-webkit-scrollbar,
-  body::-webkit-scrollbar {
-    display: none;
+    scrollbar-gutter: stable;
   }
 
   body {
@@ -69,7 +63,7 @@
     letter-spacing: -0.022em;
     font-optical-sizing: auto;
     -webkit-font-smoothing: antialiased;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   body.lock {
@@ -128,6 +122,13 @@
 @keyframes fadeIn {
   from {
     opacity: 0;
+  }
+}
+
+/* LCP-safe entrance for Hero image (transform-only, stays opacity: 1 on frame 0) */
+@keyframes heroChairIn {
+  from {
+    transform: translate3d(0, 14px, 0) scale(0.975);
   }
 }
 

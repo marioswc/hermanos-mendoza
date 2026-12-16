@@ -89,7 +89,7 @@ const ASPECT_CLASS: Record<string, string> = {
 									<button
 										type="button"
 										aria-haspopup="dialog"
-										class="cursor-pointer border-0 bg-transparent p-0 text-left font-inherit tracking-inherit text-inherit focus-visible:outline-none"
+										class="cursor-pointer border-0 bg-transparent p-0 text-left text-inherit focus-visible:outline-none"
 									>
 										{work.title}
 									</button>
@@ -331,17 +331,26 @@ const ASPECT_CLASS: Record<string, string> = {
 		}
 
 		let lastColCount = 0;
+		let resizeRafId = 0;
 		layoutMasonry();
 		lastColCount = Math.max(1, Math.min(getTargetColumns(), allCards.length));
 		moveThumb();
-		window.addEventListener("resize", () => {
-			const nextColCount = getTargetColumns();
-			if (nextColCount !== lastColCount) {
-				lastColCount = nextColCount;
-				layoutMasonry();
-			}
-			moveThumb();
-		});
+		window.addEventListener(
+			"resize",
+			() => {
+				if (resizeRafId) return;
+				resizeRafId = requestAnimationFrame(() => {
+					resizeRafId = 0;
+					const nextColCount = getTargetColumns();
+					if (nextColCount !== lastColCount) {
+						lastColCount = nextColCount;
+						layoutMasonry();
+					}
+					moveThumb();
+				});
+			},
+			{ passive: true }
+		);
 		document.fonts?.ready.then(moveThumb);
 
 		if (dialog && lbArt && lbTitle && lbMeta) {
@@ -361,6 +370,9 @@ const ASPECT_CLASS: Record<string, string> = {
 				lbArt.replaceChildren();
 				if (img) {
 					const clone = img.cloneNode(true) as HTMLImageElement;
+					clone.sizes = "(min-width: 640px) min(960px, 94vw), 100vw";
+					clone.loading = "eager";
+					clone.decoding = "async";
 					clone.className = "block size-full object-cover animate-[fadeIn_0.3s_ease-out]";
 					lbArt.appendChild(clone);
 				} else {

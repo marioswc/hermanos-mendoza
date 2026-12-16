@@ -15,7 +15,7 @@ import { SITE } from "@/data/site";
 				id="hero-title"
 				data-reveal="up"
 				data-reveal-delay="0"
-				class="relative z-10 m-0 text-center font-display text-[17vw] leading-[0.88] font-bold tracking-[-0.055em] text-ink select-none sm:text-[9.6vw] sm:leading-[0.9]"
+				class="relative z-10 m-0 text-center font-display text-[min(17.2vw,110px)] leading-[0.88] font-bold tracking-[-0.055em] text-ink select-none sm:text-[min(10.6vw,148px)] sm:leading-[0.9]"
 			>
 				<span
 					class="inline-flex flex-col items-center whitespace-nowrap sm:flex-row sm:gap-[0.22em]"
@@ -31,6 +31,7 @@ import { SITE } from "@/data/site";
 				<Image
 					src={heroChair}
 					alt="Silla de madera a la medida fabricada por Hermanos Mendoza"
+					width={760}
 					widths={[360, 560, 760]}
 					sizes="(min-width: 1024px) 560px, (min-width: 640px) 430px, 86vw"
 					format="webp"
@@ -39,9 +40,7 @@ import { SITE } from "@/data/site";
 					fetchpriority="high"
 					decoding="async"
 					draggable="false"
-					data-reveal="scale"
-					data-reveal-delay="80"
-					class="pointer-events-none block size-full object-contain object-bottom select-none"
+					class="pointer-events-none block size-full object-contain object-bottom select-none animate-[heroChairIn_0.65s_var(--ease-brand)_both] motion-reduce:animate-none"
 				/>
 			</figure>
 		</div>
@@ -120,10 +119,14 @@ import { SITE } from "@/data/site";
 				parseFloat(styles.paddingLeft) -
 				parseFloat(styles.paddingRight);
 
-			title.style.fontSize = "100px";
+			const currentSize = parseFloat(getComputedStyle(title).fontSize);
 			const labelWidth = label.getBoundingClientRect().width;
-			if (labelWidth > 0) {
-				title.style.fontSize = `${Math.floor(((100 * availableWidth) / labelWidth) * 10) / 10}px`;
+			if (currentSize > 0 && labelWidth > 0) {
+				const nextSize =
+					Math.floor(((currentSize * availableWidth) / labelWidth) * 10) / 10;
+				if (Math.abs(nextSize - currentSize) > 0.5) {
+					title.style.fontSize = `${nextSize}px`;
+				}
 			}
 		};
 
