@@ -22,6 +22,9 @@ const PHONE_DIGITS = PHONE_E164.replace(/\D/g, "");
 export const SITE = {
   name: "Hermanos Mendoza",
   tagline: "Carpintería y pintura",
+  serviceArea: "Todo el estado de Yucatán",
+  serviceSummary:
+    "Fabricación de carpintería a la medida, pintura e instalación a domicilio en todo Yucatán.",
   phoneHref: `tel:${PHONE_E164}`,
   phoneDisplay: "+52 00 0000 0000",
   whatsappHref: `https://wa.me/${PHONE_DIGITS}?text=${encodeURIComponent(

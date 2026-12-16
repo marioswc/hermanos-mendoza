@@ -4,6 +4,35 @@ import InstagramIcon from "@/assets/icons/instagram-icon.svg";
 import PhoneIcon from "@/assets/icons/phone-icon.svg";
 import WhatsAppIcon from "@/assets/icons/whatsapp-icon.svg";
 import { FAQS, SITE } from "@/data/site";
+
+const localBusinessSchema = {
+	"@context": "https://schema.org",
+	"@type": "HomeAndConstructionBusiness",
+	name: SITE.name,
+	description:
+		"Taller de carpintería y pintura a la medida en todo Yucatán. Fabricamos, pintamos e instalamos cocinas, puertas, closets y muebles a la medida.",
+	areaServed: {
+		"@type": "State",
+		name: "Yucatán",
+		containedInPlace: {
+			"@type": "Country",
+			name: "México",
+		},
+	},
+	address: {
+		"@type": "PostalAddress",
+		addressRegion: "Yucatán",
+		addressCountry: "MX",
+	},
+	knowsAbout: [
+		"Carpintería a la medida",
+		"Pintura de muebles y exteriores",
+		"Cocinas integrales",
+		"Puertas de madera",
+		"Closets y vestidores",
+		"Muebles a la medida",
+	],
+};
 ---
 
 <div class="bg-paper py-[clamp(72px,11vw,140px)]">
@@ -21,10 +50,12 @@ import { FAQS, SITE } from "@/data/site";
 
 			<p
 				data-reveal="up"
-				class="mt-4.5 max-w-[36ch] text-[clamp(1.1rem,2vw,1.3rem)] leading-[1.35] text-muted"
+				class="mt-4.5 max-w-[40ch] text-[clamp(1.05rem,1.9vw,1.22rem)] leading-[1.42] text-muted"
 			>
-				Cuéntanos qué quieres hacer y cuándo lo necesitas. Te respondemos para agendar
-				la visita y las medidas.
+				Somos <strong class="font-semibold text-ink">{SITE.name}</strong>, taller de{" "}
+				<strong class="font-semibold text-ink">carpintería y pintura a la medida</strong>{" "}
+				con servicio en <strong class="font-semibold text-ink">todo Yucatán</strong>.
+				Cuéntanos qué quieres hacer y agendamos visita y medidas sin compromiso.
 			</p>
 
 			<div data-reveal="up" class="mt-7.5 flex flex-wrap items-center gap-x-4 gap-y-3">
@@ -47,7 +78,7 @@ import { FAQS, SITE } from "@/data/site";
 			</div>
 
 			<address data-reveal="up">
-				<dl class="mt-8.5 grid gap-4">
+				<dl class="mt-8.5 grid gap-5">
 					<div>
 						<dt class="text-[0.85rem] text-muted">WhatsApp y teléfono</dt>
 						<dd
@@ -59,6 +90,18 @@ import { FAQS, SITE } from "@/data/site";
 							>
 								{SITE.phoneDisplay}
 							</a>
+						</dd>
+					</div>
+
+					<div>
+						<dt class="text-[0.85rem] text-muted">Zona de servicio</dt>
+						<dd
+							class="m-0 font-display text-[clamp(1.15rem,2vw,1.35rem)] font-semibold tracking-[-0.025em] text-ink"
+						>
+							{SITE.serviceArea}
+						</dd>
+						<dd class="m-0 mt-1 max-w-[40ch] text-[0.92rem] leading-[1.45] text-muted">
+							{SITE.serviceSummary}
 						</dd>
 					</div>
 				</dl>
@@ -121,6 +164,12 @@ import { FAQS, SITE } from "@/data/site";
 		</section>
 	</div>
 </div>
+
+<script
+	type="application/ld+json"
+	is:inline
+	set:html={JSON.stringify(localBusinessSchema)}
+/>
 
 <style>
 	.faq-list {
