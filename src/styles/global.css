@@ -130,3 +130,36 @@
     opacity: 0;
   }
 }
+
+/* Lightweight scroll-reveal states (active only when JS + motion allowed) */
+.js-reveal [data-reveal]:not([data-reveal-state="done"]) {
+  opacity: 0;
+  transform: translate3d(0, var(--reveal-y, 20px), 0) scale(var(--reveal-scale, 1));
+  will-change: opacity, transform;
+}
+
+.js-reveal [data-reveal="fade"]:not([data-reveal-state="done"]) {
+  --reveal-y: 0px;
+}
+
+.js-reveal [data-reveal="scale"]:not([data-reveal-state="done"]) {
+  --reveal-y: 16px;
+  --reveal-scale: 0.96;
+}
+
+.js-reveal [data-reveal][data-reveal-state="in"] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition:
+    opacity var(--reveal-duration, 620ms) var(--ease-brand) var(--reveal-delay, 0ms),
+    transform var(--reveal-duration, 620ms) var(--ease-brand) var(--reveal-delay, 0ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js-reveal [data-reveal]:not([data-reveal-state="done"]) {
+    opacity: 1;
+    transform: none;
+    will-change: auto;
+    transition: none;
+  }
+}

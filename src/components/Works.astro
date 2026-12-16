@@ -26,6 +26,7 @@ const ASPECT_CLASS: Record<string, string> = {
 		>
 			<h2
 				id="trabajos-title"
+				data-reveal="up"
 				class="font-display text-[clamp(2.2rem,6vw,4.2rem)] tracking-[-0.04em] text-ink"
 			>
 				Trabajos recientes
@@ -36,6 +37,8 @@ const ASPECT_CLASS: Record<string, string> = {
 				id="works-filter"
 				role="group"
 				aria-label="Filtrar por tipo de trabajo"
+				data-reveal="up"
+				data-reveal-delay="90"
 				class="relative inline-flex max-w-full items-center gap-0.5 self-start overflow-x-auto rounded-full bg-seg-bg p-1 [scrollbar-width:none] lg:self-end [&::-webkit-scrollbar]:hidden"
 			>
 				<span
@@ -70,6 +73,7 @@ const ASPECT_CLASS: Record<string, string> = {
 					return (
 						<figure
 							data-work-card
+							data-reveal="up"
 							data-index={index}
 							data-cat={work.category}
 							data-title={work.title}
@@ -153,6 +157,7 @@ const ASPECT_CLASS: Record<string, string> = {
 			class="relative bg-navy py-18 text-bone [clip-path:polygon(0_28px,100%_0,100%_calc(100%-28px),0_100%)] sm:py-22 sm:[clip-path:polygon(0_44px,100%_0,100%_calc(100%-44px),0_100%)]"
 		>
 			<div
+				data-reveal="up"
 				class="wrap flex flex-wrap items-center justify-between gap-x-10 gap-y-6"
 			>
 				<p

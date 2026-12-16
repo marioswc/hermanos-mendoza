@@ -10,8 +10,142 @@ import "@/styles/global.css";
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <Font cssVariable="--font-inter" preload />
     <title>Hermanos Mendoza</title>
+    <script is:inline>
+      if (
+        "IntersectionObserver" in window &&
+        !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ) {
+        document.documentElement.classList.add("js-reveal");
+      }
+    </script>
   </head>
   <body>
     <slot />
+    <script>
+      const initReveal = () => {
+        if (!document.documentElement.classList.contains("js-reveal")) return;
+
+        const elements = [...document.querySelectorAll<HTMLElement>("[data-reveal]")];
+        if (elements.length === 0) return;
+
+        const pending = new Set<HTMLElement>(elements);
+
+        const finish = (el: HTMLElement) => {
+          el.dataset.revealState = "done";
+          el.style.removeProperty("--reveal-delay");
+        };
+
+        const cleanupIfComplete = () => {
+          if (pending.size === 0) {
+            observer.disconnect();
+            window.removeEventListener("scroll", onScrollBottom);
+          }
+        };
+
+        const reveal = (el: HTMLElement, autoDelayMs = 0) => {
+          if (!pending.has(el)) return;
+          pending.delete(el);
+          observer.unobserve(el);
+
+          const explicitDelay = el.dataset.revealDelay;
+          const delayMs = explicitDelay !== undefined ? Number(explicitDelay) : autoDelayMs;
+          if (delayMs > 0) {
+            el.style.setProperty("--reveal-delay", `${delayMs}ms`);
+          }
+
+          el.dataset.revealState = "in";
+
+          let completed = false;
+          const done = () => {
+            if (completed) return;
+            completed = true;
+            window.clearTimeout(timer);
+            el.removeEventListener("transitionend", onEnd);
+            finish(el);
+          };
+
+          const onEnd = (event: TransitionEvent) => {
+            if (event.target === el && event.propertyName === "opacity") {
+              done();
+            }
+          };
+
+          el.addEventListener("transitionend", onEnd, { passive: true });
+          const timer = window.setTimeout(done, delayMs + 800);
+
+          cleanupIfComplete();
+        };
+
+        const revealBatch = (batch: HTMLElement[]) => {
+          if (batch.length === 0) return;
+
+          batch.sort((a, b) => {
+            const ra = a.getBoundingClientRect();
+            const rb = b.getBoundingClientRect();
+            if (Math.abs(ra.top - rb.top) > 24) return ra.top - rb.top;
+            return ra.left - rb.left;
+          });
+
+          let autoIndex = 0;
+          for (const el of batch) {
+            const hasExplicit = el.dataset.revealDelay !== undefined;
+            const autoDelay = hasExplicit ? 0 : Math.min(autoIndex++, 5) * 65;
+            reveal(el, autoDelay);
+          }
+        };
+
+        const observer = new IntersectionObserver(
+          (entries) => {
+            const visibleBatch: HTMLElement[] = [];
+
+            for (const entry of entries) {
+              const el = entry.target as HTMLElement;
+              if (!pending.has(el) || el.getClientRects().length === 0) continue;
+
+              if (entry.isIntersecting) {
+                visibleBatch.push(el);
+              } else if (entry.boundingClientRect.bottom <= 0) {
+                pending.delete(el);
+                observer.unobserve(el);
+                finish(el);
+              }
+            }
+
+            revealBatch(visibleBatch);
+            cleanupIfComplete();
+          },
+          {
+            threshold: 0.01,
+            rootMargin: "0px 0px -48px 0px",
+          }
+        );
+
+        const onScrollBottom = () => {
+          if (window.scrollY + window.innerHeight < document.documentElement.scrollHeight - 24) {
+            return;
+          }
+
+          const batch: HTMLElement[] = [];
+          for (const el of pending) {
+            if (el.getClientRects().length === 0) continue;
+            const rect = el.getBoundingClientRect();
+            if (rect.top < window.innerHeight) {
+              batch.push(el);
+            }
+          }
+          revealBatch(batch);
+        };
+
+        requestAnimationFrame(() => {
+          for (const el of pending) {
+            observer.observe(el);
+          }
+          window.addEventListener("scroll", onScrollBottom, { passive: true });
+          onScrollBottom();
+        });
+      };
+
+      initReveal();
+    </script>
   </body>
 </html>
