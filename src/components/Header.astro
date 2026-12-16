@@ -6,32 +6,34 @@ import { SITE } from "@/data/site";
 <header
 	id="site-header"
 	data-scrolled="false"
-	class="sticky top-0 z-40 border-b border-transparent bg-transparent transition-[background-color,border-color,backdrop-filter] duration-300 ease-brand data-[scrolled=true]:border-line data-[scrolled=true]:bg-nav-bg data-[scrolled=true]:backdrop-blur-[22px] data-[scrolled=true]:backdrop-saturate-[180%]"
+	class="sticky top-0 z-40 border-b border-transparent bg-transparent transition-[background-color,border-color,box-shadow,backdrop-filter] duration-300 ease-brand data-[scrolled=true]:border-line data-[scrolled=true]:bg-paper/85 data-[scrolled=true]:shadow-[0_10px_30px_-22px_rgba(17,31,52,0.38)] data-[scrolled=true]:backdrop-blur-[22px] data-[scrolled=true]:backdrop-saturate-[180%]"
 >
 	<div
 		class="wrap grid h-[72px] grid-cols-[1fr_auto] items-center gap-3 md:grid-cols-[1fr_auto_1fr] md:gap-5"
 	>
 		<a
 			href="#inicio"
-			class="font-display text-[0.95rem] font-bold tracking-[-0.03em] whitespace-nowrap text-ink no-underline sm:text-lg"
+			class="justify-self-start font-display text-[1rem] font-bold tracking-[-0.03em] whitespace-nowrap text-ink no-underline transition-colors duration-200 hover:text-accent-text sm:text-[1.15rem]"
 		>
 			{SITE.name}
 		</a>
 
 		<nav
-			class="hidden items-center gap-8 text-sm tracking-[-0.01em] md:flex lg:gap-11"
+			class="hidden items-center gap-7 md:flex lg:gap-10"
 			aria-label="Principal"
 		>
 			{
 				SITE.navLinks.map((link) => (
 					<a
 						href={link.href}
-						class="group relative py-1 text-ink/82 no-underline transition-colors duration-200 hover:text-accent-text hover:opacity-100"
+						data-nav-link
+						data-active="false"
+						class="group relative inline-flex items-center py-1.5 text-[0.9375rem] font-medium tracking-[-0.015em] text-ink no-underline transition-colors duration-200 hover:text-accent-text data-[active=true]:text-accent-text"
 					>
-						{link.label}
+						<span>{link.label}</span>
 						<span
 							aria-hidden="true"
-							class="absolute inset-x-0 bottom-0 h-[1.5px] origin-left scale-x-0 bg-accent transition-transform duration-300 ease-brand group-hover:scale-x-100"
+							class="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] origin-center scale-x-0 rounded-full bg-accent transition-transform duration-300 ease-brand group-hover:scale-x-100 group-data-[active=true]:scale-x-100 motion-reduce:transition-none"
 						/>
 					</a>
 				))
@@ -43,7 +45,7 @@ import { SITE } from "@/data/site";
 				href={SITE.whatsappHref}
 				target="_blank"
 				rel="noopener noreferrer"
-				class="group inline-flex min-h-[36px] items-center gap-2.5 rounded-full border-[1.5px] border-btn-bg bg-btn-bg py-0 pr-1.5 pl-4 text-sm font-medium tracking-[-0.02em] text-btn-fg no-underline transition duration-300 ease-brand hover:-translate-y-0.5 hover:border-btn-bg-hover hover:bg-btn-bg-hover active:scale-97"
+				class="group inline-flex min-h-[38px] items-center gap-2.5 rounded-full border-[1.5px] border-btn-bg bg-btn-bg py-0.5 pr-1.5 pl-4 text-[0.9rem] font-medium tracking-[-0.02em] text-btn-fg no-underline transition duration-300 ease-brand hover:-translate-y-0.5 hover:border-btn-bg-hover hover:bg-btn-bg-hover hover:shadow-[0_10px_22px_-12px_rgba(17,31,52,0.55)] active:scale-97"
 			>
 				<span>Cotizar</span>
 				<span
@@ -62,7 +64,7 @@ import { SITE } from "@/data/site";
 				aria-label="Abrir menú"
 				aria-expanded="false"
 				aria-controls="mobile-menu"
-				class="relative grid size-10 cursor-pointer place-items-center border-0 bg-transparent text-ink md:hidden"
+				class="relative grid size-10 cursor-pointer place-items-center rounded-full border-0 bg-transparent text-ink transition-colors duration-200 hover:bg-seg-bg md:hidden"
 			>
 				<span
 					data-line="top"
@@ -87,9 +89,15 @@ import { SITE } from "@/data/site";
 		SITE.navLinks.map((link) => (
 			<a
 				href={link.href}
-				class="block border-b border-line py-4 font-display text-[clamp(1.7rem,7vw,2.3rem)] font-bold tracking-[-0.03em] text-ink no-underline"
+				data-nav-link
+				data-active="false"
+				class="group flex items-center justify-between border-b border-line py-4 font-display text-[clamp(1.7rem,7vw,2.3rem)] font-bold tracking-[-0.03em] text-ink no-underline transition-colors duration-200 hover:text-accent-text data-[active=true]:text-accent-text"
 			>
-				{link.label}
+				<span>{link.label}</span>
+				<span
+					aria-hidden="true"
+					class="size-2.5 scale-0 rounded-full bg-accent transition-transform duration-250 ease-brand group-data-[active=true]:scale-100"
+				/>
 			</a>
 		))
 	}
@@ -99,20 +107,82 @@ import { SITE } from "@/data/site";
 	const header = document.getElementById("site-header");
 	const burger = document.getElementById("burger-btn");
 	const menu = document.getElementById("mobile-menu");
+	const navLinks = [...document.querySelectorAll<HTMLAnchorElement>("[data-nav-link]")];
 	let isOpen = false;
 	let lastScrolled: boolean | null = null;
+	let lastActiveHref: string | null | undefined = undefined;
+	let scrollRafId = 0;
+
+	// Build ordered list of target sections referenced by the nav links
+	const sectionIds = [...new Set(
+		navLinks
+			.map((link) => link.getAttribute("href"))
+			.filter((href): href is string => Boolean(href && href.startsWith("#")))
+	)];
+	const sections = sectionIds
+		.map((href) => ({ href, el: document.querySelector<HTMLElement>(href) }))
+		.filter((item): item is { href: string; el: HTMLElement } => item.el !== null);
+
+	const setActiveNav = (activeHref: string | null) => {
+		if (activeHref === lastActiveHref) return;
+		lastActiveHref = activeHref;
+
+		for (const link of navLinks) {
+			const isActive = link.getAttribute("href") === activeHref;
+			link.dataset.active = String(isActive);
+			if (isActive) {
+				link.setAttribute("aria-current", "location");
+			} else {
+				link.removeAttribute("aria-current");
+			}
+		}
+	};
 
 	const updateHeader = () => {
-		if (!header) return;
-		const scrolled = window.scrollY >= 40 || isOpen;
-		if (scrolled !== lastScrolled) {
-			lastScrolled = scrolled;
-			header.dataset.scrolled = String(scrolled);
+		if (header) {
+			const scrolled = window.scrollY >= 40 || isOpen;
+			if (scrolled !== lastScrolled) {
+				lastScrolled = scrolled;
+				header.dataset.scrolled = String(scrolled);
+			}
+		}
+
+		if (sections.length === 0) return;
+
+		const headerHeight = header?.offsetHeight ?? 72;
+		const atBottom =
+			window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 40;
+
+		if (atBottom) {
+			setActiveNav(sections[sections.length - 1].href);
+			return;
+		}
+
+		const probeY = headerHeight + Math.min(window.innerHeight * 0.28, 220);
+		let currentHref: string | null = null;
+
+		for (const section of sections) {
+			if (section.el.getBoundingClientRect().top <= probeY) {
+				currentHref = section.href;
+			}
+		}
+
+		setActiveNav(currentHref);
+	};
+
+	const scheduleUpdate = () => {
+		if (!scrollRafId) {
+			scrollRafId = requestAnimationFrame(() => {
+				scrollRafId = 0;
+				updateHeader();
+			});
 		}
 	};
 
 	updateHeader();
-	window.addEventListener("scroll", updateHeader, { passive: true });
+	window.addEventListener("scroll", scheduleUpdate, { passive: true });
+	window.addEventListener("resize", scheduleUpdate, { passive: true });
+	window.addEventListener("hashchange", scheduleUpdate);
 
 	if (burger && menu) {
 		const topLine = burger.querySelector<HTMLElement>('[data-line="top"]');
