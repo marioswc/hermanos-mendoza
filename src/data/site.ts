@@ -139,20 +139,20 @@ export const WORKS: ReadonlyArray<WorkItem> = [
 
 export const REASONS = [
   {
-    title: "Diseño a tu medida",
-    description: "Cada pieza encaja exacto en tu espacio.",
+    title: "Trato directo con el taller",
+    description: "Hablas con quien fabrica tu mueble, sin intermediarios ni sobreprecios.",
   },
   {
-    title: "Un solo equipo",
-    description: "Fabricamos, pintamos e instalamos sin terceros.",
+    title: "Aprovechamos cada espacio",
+    description: "Medimos en tu domicilio para que cada pieza encaje bien desde el primer día.",
   },
   {
-    title: "Precio por escrito",
-    description: "Costos y fechas claras desde el inicio.",
+    title: "Precio y fecha claros",
+    description: "Acordamos materiales, costo y entrega, sin sorpresas al final.",
   },
   {
-    title: "Acabados que duran",
-    description: "Madera seleccionada, buenos herrajes y barniz.",
+    title: "Hecho para el clima local",
+    description: "Madera bien trabajada, herrajes firmes y pintura pensada para aguantar el uso diario.",
   },
 ] as const;
 
@@ -160,12 +160,12 @@ export const FAQS = [
   {
     question: "¿La cotización tiene costo?",
     answer:
-      "No. Te visitamos en cualquier punto de Yucatán, tomamos medidas y te entregamos presupuesto por escrito sin compromiso.",
+      "No. Te visitamos en cualquier punto de Yucatán, tomamos medidas y te entregamos presupuesto sin compromiso.",
   },
   {
     question: "¿Cuánto tarda un proyecto?",
     answer:
-      "Depende del tamaño y los acabados. Después de la visita te damos una fecha de entrega por escrito.",
+      "Depende del tamaño y los acabados. Después de la visita te damos una fecha de entrega.",
   },
   {
     question: "¿Con qué materiales trabajan?",
