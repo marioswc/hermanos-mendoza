@@ -1,7 +1,9 @@
 ---
+import { Image } from "astro:assets";
 import FacebookIcon from "@/assets/icons/facebook-icon.svg";
 import InstagramIcon from "@/assets/icons/instagram-icon.svg";
 import WhatsAppIcon from "@/assets/icons/whatsapp-icon.svg";
+import logoLight from "@/assets/images/logo-light.png";
 import { SITE } from "@/data/site";
 
 const currentYear = new Date().getFullYear();
@@ -16,13 +18,22 @@ const currentYear = new Date().getFullYear();
 			<div class="max-w-[34ch]">
 				<a
 					href="#inicio"
-					class="font-display text-2xl font-bold tracking-[-0.03em] text-bone no-underline"
+					aria-label={`${SITE.name} — Ir al inicio`}
+					class="inline-block no-underline transition-opacity duration-200 hover:opacity-85"
 				>
-					{SITE.name}
+					<Image
+						src={logoLight}
+						alt={`${SITE.name} — ${SITE.tagline}`}
+						width={320}
+						widths={[180, 320]}
+						sizes="(min-width: 640px) 160px, 140px"
+						format="webp"
+						quality={90}
+						loading="lazy"
+						decoding="async"
+						class="block h-14 w-auto sm:h-16"
+					/>
 				</a>
-				<p class="mt-1 text-xs font-semibold tracking-[0.14em] text-accent-light uppercase">
-					{SITE.tagline} a la medida
-				</p>
 				<p class="mt-4 text-sm leading-relaxed text-bone/75">
 					Fabricamos, pintamos e instalamos cocinas, puertas, closets y muebles
 					hechos en taller para durar años en tu espacio.
