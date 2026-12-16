@@ -16,17 +16,17 @@ export interface WorkItem {
   alt?: string;
 }
 
-const PHONE_E164 = "+520000000000";
-const PHONE_DIGITS = PHONE_E164.replace(/\D/g, "");
+const PHONE_DISPLAY = "+52 999 356 5455";
+const PHONE_DIGITS = PHONE_DISPLAY.replace(/\D/g, "");
+const PHONE_E164 = `+${PHONE_DIGITS}`;
 
 export const SITE = {
   name: "Hermanos Mendoza",
   tagline: "Carpintería y pintura",
-  serviceArea: "Todo el estado de Yucatán",
-  serviceSummary:
-    "Fabricación de carpintería a la medida, pintura e instalación a domicilio en todo Yucatán.",
+  serviceArea: "Todo Yucatán",
+  phoneE164: PHONE_E164,
   phoneHref: `tel:${PHONE_E164}`,
-  phoneDisplay: "+52 00 0000 0000",
+  phoneDisplay: PHONE_DISPLAY,
   whatsappHref: `https://wa.me/${PHONE_DIGITS}?text=${encodeURIComponent(
     "Hola, me gustaría pedir una cotización."
   )}`,
@@ -39,7 +39,7 @@ export const SITE = {
     {
       name: "Facebook",
       label: "Hermanos Mendoza",
-      href: "https://facebook.com/tupagina",
+      href: "https://www.facebook.com/carpinteriahmendoza",
     },
   ],
   navLinks: [
@@ -160,7 +160,7 @@ export const FAQS = [
   {
     question: "¿La cotización tiene costo?",
     answer:
-      "No. Platicamos tu proyecto, medimos y te entregamos una propuesta sin compromiso.",
+      "No. Te visitamos en cualquier punto de Yucatán, tomamos medidas y te entregamos presupuesto por escrito sin compromiso.",
   },
   {
     question: "¿Cuánto tarda un proyecto?",

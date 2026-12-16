@@ -2,7 +2,9 @@
 import { Image } from "astro:assets";
 import ArrowUpRightIcon from "@/assets/icons/arrow-up-right.svg";
 import CheckIcon from "@/assets/icons/check-icon.svg";
+import installingPicture from "@/assets/images/installing-picture.jpeg";
 import marioPicture from "@/assets/images/mario-picture.jpeg";
+import paintingPicture from "@/assets/images/painting-picture.jpeg";
 import { REASONS, SITE } from "@/data/site";
 ---
 
@@ -20,23 +22,16 @@ import { REASONS, SITE } from "@/data/site";
 		>
 			<div
 				data-reveal="scale"
-				class="row-span-2 grid place-items-center overflow-hidden rounded-[clamp(22px,2.4vw,30px)] bg-art text-sm text-muted"
-			>
-				<span>Foto por agregar</span>
-			</div>
-
-			<div
-				data-reveal="scale"
-				class="overflow-hidden rounded-[clamp(22px,2.4vw,30px)] bg-art"
+				class="row-span-2 overflow-hidden rounded-[clamp(22px,2.4vw,30px)] bg-art"
 			>
 				<Image
-					src={marioPicture}
-					alt="Carpintero del taller Hermanos Mendoza trabajando a la medida"
-					width={560}
-					widths={[320, 560]}
-					sizes="(min-width: 1024px) 280px, 46vw"
+					src={paintingPicture}
+					alt="Aplicación de pintura y barniz a pistola en mueble de madera en el taller Hermanos Mendoza"
+					width={580}
+					widths={[320, 580]}
+					sizes="(min-width: 1024px) 285px, 46vw"
 					format="webp"
-					quality={75}
+					quality={76}
 					loading="lazy"
 					decoding="async"
 					draggable="false"
@@ -46,9 +41,40 @@ import { REASONS, SITE } from "@/data/site";
 
 			<div
 				data-reveal="scale"
-				class="grid place-items-center overflow-hidden rounded-[clamp(22px,2.4vw,30px)] bg-art text-sm text-muted"
+				class="overflow-hidden rounded-[clamp(22px,2.4vw,30px)] bg-art"
 			>
-				<span>Foto por agregar</span>
+				<Image
+					src={marioPicture}
+					alt="Carpintero del taller Hermanos Mendoza rumbo a entrega e instalación"
+					width={560}
+					widths={[320, 560]}
+					sizes="(min-width: 1024px) 285px, 46vw"
+					format="webp"
+					quality={76}
+					loading="lazy"
+					decoding="async"
+					draggable="false"
+					class="block size-full object-cover object-[50%_28%] select-none"
+				/>
+			</div>
+
+			<div
+				data-reveal="scale"
+				class="overflow-hidden rounded-[clamp(22px,2.4vw,30px)] bg-art"
+			>
+				<Image
+					src={installingPicture}
+					alt="Instalación a domicilio de mueble de madera a la medida por Hermanos Mendoza"
+					width={560}
+					widths={[320, 560]}
+					sizes="(min-width: 1024px) 285px, 46vw"
+					format="webp"
+					quality={76}
+					loading="lazy"
+					decoding="async"
+					draggable="false"
+					class="block size-full object-cover object-[35%_32%] select-none"
+				/>
 			</div>
 		</div>
 
