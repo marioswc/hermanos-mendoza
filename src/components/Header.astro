@@ -59,7 +59,7 @@ import { SITE } from "@/data/site";
 			<button
 				id="burger-btn"
 				type="button"
-				aria-label="Menú"
+				aria-label="Abrir menú"
 				aria-expanded="false"
 				aria-controls="mobile-menu"
 				class="relative grid size-10 cursor-pointer place-items-center border-0 bg-transparent text-ink md:hidden"
@@ -81,7 +81,7 @@ import { SITE } from "@/data/site";
 	id="mobile-menu"
 	aria-label="Menú móvil"
 	hidden
-	class="fixed inset-x-0 top-[72px] bottom-0 z-39 overflow-auto bg-paper px-[var(--gutter)] pt-3 pb-10"
+	class="fixed inset-x-0 top-[72px] bottom-0 z-39 hidden overflow-auto bg-paper px-[var(--gutter)] pt-3 pb-10"
 >
 	{
 		SITE.navLinks.map((link) => (
@@ -100,10 +100,15 @@ import { SITE } from "@/data/site";
 	const burger = document.getElementById("burger-btn");
 	const menu = document.getElementById("mobile-menu");
 	let isOpen = false;
+	let lastScrolled: boolean | null = null;
 
 	const updateHeader = () => {
 		if (!header) return;
-		header.dataset.scrolled = String(window.scrollY >= 40 || isOpen);
+		const scrolled = window.scrollY >= 40 || isOpen;
+		if (scrolled !== lastScrolled) {
+			lastScrolled = scrolled;
+			header.dataset.scrolled = String(scrolled);
+		}
 	};
 
 	updateHeader();
@@ -118,6 +123,7 @@ import { SITE } from "@/data/site";
 			menu.hidden = !open;
 			menu.classList.toggle("hidden", !open);
 			burger.setAttribute("aria-expanded", String(open));
+			burger.setAttribute("aria-label", open ? "Cerrar menú" : "Abrir menú");
 			document.body.classList.toggle("lock", open);
 			updateHeader();
 
@@ -134,7 +140,10 @@ import { SITE } from "@/data/site";
 			if ((event.target as Element).closest("a")) setOpen(false);
 		});
 		window.addEventListener("keydown", (event) => {
-			if (event.key === "Escape" && isOpen) setOpen(false);
+			if (event.key === "Escape" && isOpen) {
+				setOpen(false);
+				burger.focus();
+			}
 		});
 		window.matchMedia("(min-width: 768px)").addEventListener("change", (event) => {
 			if (event.matches) setOpen(false);

@@ -29,9 +29,10 @@ import { SITE } from "@/data/site";
 				<Image
 					src={heroChair}
 					alt="Silla de madera a la medida fabricada por Hermanos Mendoza"
-					widths={[460, 760, 1080]}
-					sizes="(min-width: 1024px) 580px, 86vw"
+					widths={[360, 560, 760]}
+					sizes="(min-width: 1024px) 560px, (min-width: 640px) 430px, 86vw"
 					format="webp"
+					quality={72}
 					loading="eager"
 					fetchpriority="high"
 					decoding="async"
@@ -101,7 +102,10 @@ import { SITE } from "@/data/site";
 	const label = title?.firstElementChild as HTMLElement | null;
 
 	if (stage && title && label) {
+		let rafId = 0;
+
 		const fitTitle = () => {
+			rafId = 0;
 			const styles = getComputedStyle(stage);
 			const availableWidth =
 				stage.clientWidth -
@@ -115,8 +119,12 @@ import { SITE } from "@/data/site";
 			}
 		};
 
+		const scheduleFit = () => {
+			if (!rafId) rafId = requestAnimationFrame(fitTitle);
+		};
+
 		fitTitle();
-		window.addEventListener("resize", fitTitle);
+		window.addEventListener("resize", scheduleFit, { passive: true });
 		document.fonts?.ready.then(fitTitle);
 	}
 </script>
