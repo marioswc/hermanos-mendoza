@@ -5,13 +5,19 @@ import PhoneIcon from "@/assets/icons/phone-icon.svg";
 import WhatsAppIcon from "@/assets/icons/whatsapp-icon.svg";
 import { FAQS, SITE } from "@/data/site";
 
+const businessUrl = Astro.site ? new URL("/", Astro.site).href : undefined;
+const ogImageUrl = Astro.site ? new URL(SITE.ogImage, Astro.site).href : undefined;
+
 const localBusinessSchema = {
 	"@context": "https://schema.org",
 	"@type": "HomeAndConstructionBusiness",
 	name: SITE.name,
+	alternateName: `${SITE.name} ${SITE.tagline}`,
+	...(businessUrl && { url: businessUrl }),
+	...(ogImageUrl && { image: ogImageUrl }),
 	telephone: SITE.phoneE164,
-	description:
-		"Taller de carpintería y pintura a la medida en todo Yucatán. Fabricamos, pintamos e instalamos cocinas, puertas, closets y muebles a la medida.",
+	description: SITE.description,
+	sameAs: SITE.socials.map((s) => s.href),
 	areaServed: {
 		"@type": "State",
 		name: "Yucatán",
@@ -33,6 +39,17 @@ const localBusinessSchema = {
 		"Closets y vestidores",
 		"Muebles a la medida",
 	],
+	hasOfferCatalog: {
+		"@type": "OfferCatalog",
+		name: "Servicios de carpintería y pintura",
+		itemListElement: [
+			{ "@type": "Offer", itemOffered: { "@type": "Service", name: "Cocinas integrales a la medida" } },
+			{ "@type": "Offer", itemOffered: { "@type": "Service", name: "Puertas de madera a la medida" } },
+			{ "@type": "Offer", itemOffered: { "@type": "Service", name: "Closets y vestidores a la medida" } },
+			{ "@type": "Offer", itemOffered: { "@type": "Service", name: "Muebles a la medida" } },
+			{ "@type": "Offer", itemOffered: { "@type": "Service", name: "Pintura y acabados en madera y exteriores" } },
+		],
+	},
 };
 ---
 

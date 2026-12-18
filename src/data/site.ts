@@ -41,6 +41,10 @@ const PHONE_E164 = `+${PHONE_DIGITS}`;
 export const SITE = {
   name: "Hermanos Mendoza",
   tagline: "Carpintería y pintura",
+  title: "Carpintería y pintura a la medida en Yucatán | Hermanos Mendoza",
+  description:
+    "Taller de carpintería y pintura a la medida en todo Yucatán. Fabricamos, pintamos e instalamos cocinas, puertas, closets y muebles. Cotización sin compromiso.",
+  ogImage: "/og-image.jpg",
   serviceArea: "Todo Yucatán",
   phoneE164: PHONE_E164,
   phoneHref: `tel:${PHONE_E164}`,
@@ -49,11 +53,12 @@ export const SITE = {
     "Hola, me gustaría pedir una cotización."
   )}`,
   socials: [
-    {
-      name: "Instagram",
-      label: "@tuusuario",
-      href: "https://instagram.com/tuusuario",
-    },
+    // Uncomment when Instagram account is ready:
+    // {
+    //   name: "Instagram",
+    //   label: "@tuusuario",
+    //   href: "https://instagram.com/tuusuario",
+    // },
     {
       name: "Facebook",
       label: "Hermanos Mendoza",
