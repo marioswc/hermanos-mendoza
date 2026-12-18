@@ -1,0 +1,145 @@
+---
+import { Image } from "astro:assets";
+import ArrowUpRightIcon from "@/assets/icons/arrow-up-right.svg";
+import CheckIcon from "@/assets/icons/check-icon.svg";
+import installingPicture from "@/assets/images/installing-picture.jpeg";
+import marioPicture from "@/assets/images/mario-picture.jpeg";
+import paintingPicture from "@/assets/images/painting-picture.jpeg";
+import { REASONS, SITE } from "@/data/site";
+---
+
+<section
+	id="porque"
+	aria-labelledby="porque-title"
+	class="bg-mist py-[clamp(72px,10vw,132px)]"
+>
+	<div
+		class="wrap grid grid-cols-1 items-center gap-[clamp(36px,5vw,76px)] lg:grid-cols-2"
+	>
+		<!-- Asymmetric 3-photo collage -->
+		<div
+			class="mx-auto grid aspect-[10/9] w-full max-w-[580px] grid-cols-2 grid-rows-2 gap-3.5 sm:gap-4 lg:max-w-none"
+		>
+			<div
+				data-reveal="scale"
+				class="row-span-2 overflow-hidden rounded-[clamp(22px,2.4vw,30px)] bg-art"
+			>
+				<Image
+					src={paintingPicture}
+					alt="Aplicación de pintura y barniz a pistola en mueble de madera en el taller Hermanos Mendoza"
+					width={580}
+					widths={[320, 580]}
+					sizes="(min-width: 1024px) 285px, 46vw"
+					format="webp"
+					quality={76}
+					loading="lazy"
+					decoding="async"
+					draggable="false"
+					class="block size-full object-cover object-center select-none"
+				/>
+			</div>
+
+			<div
+				data-reveal="scale"
+				class="overflow-hidden rounded-[clamp(22px,2.4vw,30px)] bg-art"
+			>
+				<Image
+					src={marioPicture}
+					alt="Carpintero del taller Hermanos Mendoza rumbo a entrega e instalación"
+					width={560}
+					widths={[320, 560]}
+					sizes="(min-width: 1024px) 285px, 46vw"
+					format="webp"
+					quality={76}
+					loading="lazy"
+					decoding="async"
+					draggable="false"
+					class="block size-full object-cover object-[50%_28%] select-none"
+				/>
+			</div>
+
+			<div
+				data-reveal="scale"
+				class="overflow-hidden rounded-[clamp(22px,2.4vw,30px)] bg-art"
+			>
+				<Image
+					src={installingPicture}
+					alt="Instalación a domicilio de mueble de madera a la medida por Hermanos Mendoza"
+					width={560}
+					widths={[320, 560]}
+					sizes="(min-width: 1024px) 285px, 46vw"
+					format="webp"
+					quality={76}
+					loading="lazy"
+					decoding="async"
+					draggable="false"
+					class="block size-full object-cover object-[35%_32%] select-none"
+				/>
+			</div>
+		</div>
+
+		<!-- Copy, benefits checklist, and CTA -->
+		<div>
+			<h2
+				id="porque-title"
+				data-reveal="up"
+				class="font-display text-[clamp(2.2rem,4.8vw,3.6rem)] leading-[1.03] font-bold tracking-[-0.04em] text-ink"
+			>
+				Trabajo de taller,{" "} <br />
+				<span class="text-accent-text">hecho para durar</span>.
+			</h2>
+
+			<p
+				data-reveal="up"
+				class="mt-3.5 max-w-[46ch] text-[clamp(0.98rem,1.35vw,1.0625rem)] leading-[1.48] text-muted"
+			>
+				En Hermanos Mendoza tratas directo con quienes fabrican tu proyecto:
+				te asesoramos con los materiales y te lo entregamos ya pintado e instalado.
+			</p>
+
+			<ul
+				class="mt-6 grid list-none grid-cols-2 gap-x-4 gap-y-5 border-y border-line py-5 p-0 sm:gap-x-7"
+			>
+				{
+					REASONS.map((reason) => (
+						<li data-reveal="up" class="flex items-start gap-2.5">
+							<span
+								aria-hidden="true"
+								class="mt-0.5 grid size-4.5 flex-none place-items-center text-accent"
+							>
+								<CheckIcon class="size-4" />
+							</span>
+							<div>
+								<h3 class="font-display text-[0.98rem] leading-[1.2] font-bold tracking-[-0.02em] text-ink sm:text-[1.03rem]">
+									{reason.title}
+								</h3>
+								<p class="mt-1 text-[0.875rem] leading-[1.4] text-muted">
+									{reason.description}
+								</p>
+							</div>
+						</li>
+					))
+				}
+			</ul>
+
+			<div data-reveal="up" class="mt-7">
+				<a
+					href={SITE.whatsappHref}
+					target="_blank"
+					rel="noopener noreferrer"
+					class="group inline-flex min-h-[46px] items-center gap-3.5 rounded-full border-[1.5px] border-btn-bg bg-btn-bg py-1 pr-1.5 pl-5.5 text-[1.0625rem] font-medium tracking-[-0.02em] text-btn-fg no-underline transition duration-300 ease-brand hover:-translate-y-0.5 hover:border-btn-bg-hover hover:bg-btn-bg-hover hover:shadow-[0_12px_24px_-12px_rgba(17,31,52,0.5)] active:scale-97"
+				>
+					<span>Cotizar mi proyecto</span>
+					<span
+						aria-hidden="true"
+						class="grid size-[30px] place-items-center rounded-full bg-btn-fg text-btn-bg"
+					>
+						<ArrowUpRightIcon
+							class="size-3.5 transition-transform duration-300 ease-brand group-hover:rotate-45"
+						/>
+					</span>
+				</a>
+			</div>
+		</div>
+	</div>
+</section>

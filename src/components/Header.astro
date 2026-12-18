@@ -1,0 +1,236 @@
+---
+import { Image } from "astro:assets";
+import ArrowUpRightIcon from "@/assets/icons/arrow-up-right.svg";
+import logo from "@/assets/images/logo.png";
+import { SITE } from "@/data/site";
+---
+
+<header
+	id="site-header"
+	data-scrolled="false"
+	class="sticky top-0 z-40 border-b border-transparent bg-transparent transition-[background-color,border-color,box-shadow,backdrop-filter] duration-300 ease-brand data-[scrolled=true]:border-line data-[scrolled=true]:bg-paper/85 data-[scrolled=true]:shadow-[0_10px_30px_-22px_rgba(17,31,52,0.38)] data-[scrolled=true]:backdrop-blur-[22px] data-[scrolled=true]:backdrop-saturate-[180%]"
+>
+	<div
+		class="wrap grid h-[72px] grid-cols-[1fr_auto] items-center gap-3 md:grid-cols-[1fr_auto_1fr] md:gap-5"
+	>
+		<a
+			href="#inicio"
+			aria-label={`${SITE.name} — Ir al inicio`}
+			class="justify-self-start inline-flex items-center no-underline transition-opacity duration-200 hover:opacity-80"
+		>
+			<Image
+				src={logo}
+				alt={`${SITE.name} — ${SITE.tagline}`}
+				width={280}
+				widths={[160, 280]}
+				sizes="(min-width: 640px) 120px, 100px"
+				format="webp"
+				quality={90}
+				loading="eager"
+				decoding="async"
+				class="block h-10 w-auto sm:h-12"
+			/>
+		</a>
+
+		<nav
+			class="hidden items-center gap-7 md:flex lg:gap-10"
+			aria-label="Principal"
+		>
+			{
+				SITE.navLinks.map((link) => (
+					<a
+						href={link.href}
+						data-nav-link
+						data-active="false"
+						class="group relative inline-flex items-center py-1.5 text-[0.9375rem] font-medium tracking-[-0.015em] text-ink no-underline transition-colors duration-200 hover:text-accent-text data-[active=true]:text-accent-text"
+					>
+						<span>{link.label}</span>
+						<span
+							aria-hidden="true"
+							class="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] origin-center scale-x-0 rounded-full bg-accent transition-transform duration-300 ease-brand group-hover:scale-x-100 group-data-[active=true]:scale-x-100 motion-reduce:transition-none"
+						/>
+					</a>
+				))
+			}
+		</nav>
+
+		<div class="flex items-center justify-end gap-2">
+			<a
+				href={SITE.whatsappHref}
+				target="_blank"
+				rel="noopener noreferrer"
+				class="group inline-flex min-h-[38px] items-center gap-2.5 rounded-full border-[1.5px] border-btn-bg bg-btn-bg py-0.5 pr-1.5 pl-4 text-[0.9rem] font-medium tracking-[-0.02em] text-btn-fg no-underline transition duration-300 ease-brand hover:-translate-y-0.5 hover:border-btn-bg-hover hover:bg-btn-bg-hover hover:shadow-[0_10px_22px_-12px_rgba(17,31,52,0.55)] active:scale-97"
+			>
+				<span>Cotizar</span>
+				<span
+					aria-hidden="true"
+					class="grid size-[26px] place-items-center rounded-full bg-btn-fg text-btn-bg"
+				>
+					<ArrowUpRightIcon
+						class="size-3.5 transition-transform duration-300 ease-brand group-hover:rotate-45"
+					/>
+				</span>
+			</a>
+
+			<button
+				id="burger-btn"
+				type="button"
+				aria-label="Abrir menú"
+				aria-expanded="false"
+				aria-controls="mobile-menu"
+				class="relative grid size-10 cursor-pointer place-items-center rounded-full border-0 bg-transparent text-ink transition-colors duration-200 hover:bg-seg-bg md:hidden"
+			>
+				<span
+					data-line="top"
+					class="absolute inset-x-3 top-[18px] h-[1.5px] bg-current transition-all duration-250"
+				></span>
+				<span
+					data-line="bottom"
+					class="absolute inset-x-3 top-[25px] h-[1.5px] bg-current transition-all duration-250"
+				></span>
+			</button>
+		</div>
+	</div>
+</header>
+
+<nav
+	id="mobile-menu"
+	aria-label="Menú móvil"
+	hidden
+	class="fixed inset-x-0 top-[72px] bottom-0 z-39 hidden overflow-auto bg-paper px-[var(--gutter)] pt-3 pb-10"
+>
+	{
+		SITE.navLinks.map((link) => (
+			<a
+				href={link.href}
+				data-nav-link
+				data-active="false"
+				class="group flex items-center justify-between border-b border-line py-4 font-display text-[clamp(1.7rem,7vw,2.3rem)] font-bold tracking-[-0.03em] text-ink no-underline transition-colors duration-200 hover:text-accent-text data-[active=true]:text-accent-text"
+			>
+				<span>{link.label}</span>
+				<span
+					aria-hidden="true"
+					class="size-2.5 scale-0 rounded-full bg-accent transition-transform duration-250 ease-brand group-data-[active=true]:scale-100"
+				/>
+			</a>
+		))
+	}
+</nav>
+
+<script>
+	const header = document.getElementById("site-header");
+	const burger = document.getElementById("burger-btn");
+	const menu = document.getElementById("mobile-menu");
+	const navLinks = [...document.querySelectorAll<HTMLAnchorElement>("[data-nav-link]")];
+	let isOpen = false;
+	let lastScrolled: boolean | null = null;
+	let lastActiveHref: string | null | undefined = undefined;
+	let scrollRafId = 0;
+
+	// Build ordered list of target sections referenced by the nav links
+	const sectionIds = [...new Set(
+		navLinks
+			.map((link) => link.getAttribute("href"))
+			.filter((href): href is string => Boolean(href && href.startsWith("#")))
+	)];
+	const sections = sectionIds
+		.map((href) => ({ href, el: document.querySelector<HTMLElement>(href) }))
+		.filter((item): item is { href: string; el: HTMLElement } => item.el !== null);
+
+	const setActiveNav = (activeHref: string | null) => {
+		if (activeHref === lastActiveHref) return;
+		lastActiveHref = activeHref;
+
+		for (const link of navLinks) {
+			const isActive = link.getAttribute("href") === activeHref;
+			link.dataset.active = String(isActive);
+			if (isActive) {
+				link.setAttribute("aria-current", "location");
+			} else {
+				link.removeAttribute("aria-current");
+			}
+		}
+	};
+
+	const updateHeader = () => {
+		if (header) {
+			const scrolled = window.scrollY >= 40 || isOpen;
+			if (scrolled !== lastScrolled) {
+				lastScrolled = scrolled;
+				header.dataset.scrolled = String(scrolled);
+			}
+		}
+
+		if (sections.length === 0) return;
+
+		const headerHeight = header?.offsetHeight ?? 72;
+		const atBottom =
+			window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 40;
+
+		if (atBottom) {
+			setActiveNav(sections[sections.length - 1].href);
+			return;
+		}
+
+		const probeY = headerHeight + Math.min(window.innerHeight * 0.28, 220);
+		let currentHref: string | null = null;
+
+		for (const section of sections) {
+			if (section.el.getBoundingClientRect().top <= probeY) {
+				currentHref = section.href;
+			}
+		}
+
+		setActiveNav(currentHref);
+	};
+
+	const scheduleUpdate = () => {
+		if (!scrollRafId) {
+			scrollRafId = requestAnimationFrame(() => {
+				scrollRafId = 0;
+				updateHeader();
+			});
+		}
+	};
+
+	updateHeader();
+	window.addEventListener("scroll", scheduleUpdate, { passive: true });
+	window.addEventListener("resize", scheduleUpdate, { passive: true });
+	window.addEventListener("hashchange", scheduleUpdate);
+
+	if (burger && menu) {
+		const topLine = burger.querySelector<HTMLElement>('[data-line="top"]');
+		const bottomLine = burger.querySelector<HTMLElement>('[data-line="bottom"]');
+
+		const setOpen = (open: boolean) => {
+			isOpen = open;
+			menu.hidden = !open;
+			menu.classList.toggle("hidden", !open);
+			burger.setAttribute("aria-expanded", String(open));
+			burger.setAttribute("aria-label", open ? "Cerrar menú" : "Abrir menú");
+			document.body.classList.toggle("lock", open);
+			updateHeader();
+
+			if (topLine && bottomLine) {
+				topLine.style.top = open ? "21.5px" : "18px";
+				topLine.style.transform = open ? "rotate(45deg)" : "";
+				bottomLine.style.top = open ? "21.5px" : "25px";
+				bottomLine.style.transform = open ? "rotate(-45deg)" : "";
+			}
+		};
+
+		burger.addEventListener("click", () => setOpen(!isOpen));
+		menu.addEventListener("click", (event) => {
+			if ((event.target as Element).closest("a")) setOpen(false);
+		});
+		window.addEventListener("keydown", (event) => {
+			if (event.key === "Escape" && isOpen) {
+				setOpen(false);
+				burger.focus();
+			}
+		});
+		window.matchMedia("(min-width: 768px)").addEventListener("change", (event) => {
+			if (event.matches) setOpen(false);
+		});
+	}
+</script>

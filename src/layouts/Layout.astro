@@ -1,23 +1,202 @@
-<!doctype html>
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro Basics</title>
-	</head>
-	<body>
-		<slot />
-	</body>
-</html>
+---
+import { Font } from "astro:assets";
+import { SITE } from "@/data/site";
+import "@/styles/global.css";
 
-<style>
-	html,
-	body {
-		margin: 0;
-		width: 100%;
-		height: 100%;
-	}
-</style>
+interface Props {
+  title?: string;
+  description?: string;
+  ogImage?: string;
+  noindex?: boolean;
+}
+
+const {
+  title = SITE.title,
+  description = SITE.description,
+  ogImage = SITE.ogImage,
+  noindex = false,
+} = Astro.props;
+
+const canonicalUrl = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : null;
+const ogImageUrl = Astro.site ? new URL(ogImage, Astro.site).href : ogImage;
+---
+
+<!doctype html>
+<html lang="es-MX">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#FFFFFF" />
+
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta
+      name="robots"
+      content={noindex
+        ? "noindex, nofollow"
+        : "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"}
+    />
+    {!noindex && canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
+
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_MX" />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {canonicalUrl && <meta property="og:url" content={canonicalUrl} />}
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${SITE.name} — ${SITE.tagline} a la medida en Yucatán`} />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+    <meta name="twitter:image:alt" content={`${SITE.name} — ${SITE.tagline} a la medida en Yucatán`} />
+
+    <Font cssVariable="--font-inter" />
+    <script is:inline>
+      if (
+        "IntersectionObserver" in window &&
+        !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ) {
+        document.documentElement.classList.add("js-reveal");
+      }
+    </script>
+  </head>
+  <body>
+    <slot />
+    <script>
+      const initReveal = () => {
+        if (!document.documentElement.classList.contains("js-reveal")) return;
+
+        const elements = [...document.querySelectorAll<HTMLElement>("[data-reveal]")];
+        if (elements.length === 0) return;
+
+        const pending = new Set<HTMLElement>(elements);
+
+        const finish = (el: HTMLElement) => {
+          el.dataset.revealState = "done";
+          el.style.removeProperty("--reveal-delay");
+        };
+
+        const cleanupIfComplete = () => {
+          if (pending.size === 0) {
+            observer.disconnect();
+            window.removeEventListener("scroll", onScrollBottom);
+          }
+        };
+
+        const reveal = (el: HTMLElement, autoDelayMs = 0) => {
+          if (!pending.has(el)) return;
+          pending.delete(el);
+          observer.unobserve(el);
+
+          const explicitDelay = el.dataset.revealDelay;
+          const delayMs = explicitDelay !== undefined ? Number(explicitDelay) : autoDelayMs;
+          if (delayMs > 0) {
+            el.style.setProperty("--reveal-delay", `${delayMs}ms`);
+          }
+
+          el.dataset.revealState = "in";
+
+          let completed = false;
+          const done = () => {
+            if (completed) return;
+            completed = true;
+            window.clearTimeout(timer);
+            el.removeEventListener("transitionend", onEnd);
+            finish(el);
+          };
+
+          const onEnd = (event: TransitionEvent) => {
+            if (event.target === el && event.propertyName === "opacity") {
+              done();
+            }
+          };
+
+          el.addEventListener("transitionend", onEnd, { passive: true });
+          const timer = window.setTimeout(done, delayMs + 800);
+
+          cleanupIfComplete();
+        };
+
+        const revealBatch = (batch: HTMLElement[]) => {
+          if (batch.length === 0) return;
+
+          batch.sort((a, b) => {
+            const ra = a.getBoundingClientRect();
+            const rb = b.getBoundingClientRect();
+            if (Math.abs(ra.top - rb.top) > 24) return ra.top - rb.top;
+            return ra.left - rb.left;
+          });
+
+          let autoIndex = 0;
+          for (const el of batch) {
+            const hasExplicit = el.dataset.revealDelay !== undefined;
+            const autoDelay = hasExplicit ? 0 : Math.min(autoIndex++, 5) * 65;
+            reveal(el, autoDelay);
+          }
+        };
+
+        const observer = new IntersectionObserver(
+          (entries) => {
+            const visibleBatch: HTMLElement[] = [];
+
+            for (const entry of entries) {
+              const el = entry.target as HTMLElement;
+              if (!pending.has(el) || el.getClientRects().length === 0) continue;
+
+              if (entry.isIntersecting) {
+                visibleBatch.push(el);
+              } else if (entry.boundingClientRect.bottom <= 0) {
+                pending.delete(el);
+                observer.unobserve(el);
+                finish(el);
+              }
+            }
+
+            revealBatch(visibleBatch);
+            cleanupIfComplete();
+          },
+          {
+            threshold: 0.01,
+            rootMargin: "0px 0px -48px 0px",
+          }
+        );
+
+        const onScrollBottom = () => {
+          if (window.scrollY + window.innerHeight < document.documentElement.scrollHeight - 24) {
+            return;
+          }
+
+          const batch: HTMLElement[] = [];
+          for (const el of pending) {
+            if (el.getClientRects().length === 0) continue;
+            const rect = el.getBoundingClientRect();
+            if (rect.top < window.innerHeight) {
+              batch.push(el);
+            }
+          }
+          revealBatch(batch);
+        };
+
+        requestAnimationFrame(() => {
+          for (const el of pending) {
+            observer.observe(el);
+          }
+          window.addEventListener("scroll", onScrollBottom, { passive: true });
+          onScrollBottom();
+        });
+      };
+
+      initReveal();
+    </script>
+  </body>
+</html>

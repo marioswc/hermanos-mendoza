@@ -1,0 +1,739 @@
+---
+import { getImage, Image } from "astro:assets";
+import ArrowUpRightIcon from "@/assets/icons/arrow-up-right.svg";
+import ChevronLeftIcon from "@/assets/icons/chevron-left.svg";
+import ChevronRightIcon from "@/assets/icons/chevron-right.svg";
+import CloseIcon from "@/assets/icons/close-icon.svg";
+import PlusIcon from "@/assets/icons/plus-icon.svg";
+import { CATEGORIES, SITE, WORKS } from "@/data/site";
+
+const CATEGORY_LABEL = Object.fromEntries(
+	CATEGORIES.map((cat) => [cat.key, cat.label])
+);
+
+const ASPECT_CLASS: Record<string, string> = {
+	"4/5": "aspect-[4/5]",
+	"8/11": "aspect-[8/11]",
+	"1/1": "aspect-square",
+	"4/3": "aspect-[4/3]",
+};
+
+// Pre-optimize all gallery angles at build time so secondary views load on demand in crisp WebP
+const galleryData = await Promise.all(
+	WORKS.map(async (work) => ({
+		title: work.title,
+		meta: work.meta,
+		category: work.category,
+		categoryLabel: CATEGORY_LABEL[work.category] ?? work.category,
+		images: await Promise.all(
+			work.images.map(async (photo) => {
+				const opt = await getImage({
+					src: photo.src,
+					width: Math.min(960, photo.src.width),
+					format: "webp",
+					quality: 80,
+				});
+				return {
+					src: opt.src,
+					width: opt.attributes.width,
+					height: opt.attributes.height,
+					alt: photo.alt,
+				};
+			})
+		),
+	}))
+);
+---
+
+<section
+	id="trabajos"
+	aria-labelledby="trabajos-title"
+	class="pt-[clamp(72px,11vw,140px)] pb-[clamp(48px,7vw,84px)]"
+>
+	<div class="wrap">
+		<header
+			class="mb-[clamp(28px,4vw,48px)] flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between lg:gap-10"
+		>
+			<h2
+				id="trabajos-title"
+				data-reveal="up"
+				class="font-display text-[clamp(2.2rem,6vw,4.2rem)] tracking-[-0.04em] text-ink"
+			>
+				Trabajos recientes
+				<span class="block text-muted">de nuestro taller.</span>
+			</h2>
+
+			<div
+				id="works-filter"
+				role="group"
+				aria-label="Filtrar por tipo de trabajo"
+				data-reveal="up"
+				data-reveal-delay="90"
+				class="relative inline-flex max-w-full items-center gap-0.5 self-start overflow-x-auto rounded-full bg-seg-bg p-1 [scrollbar-width:none] lg:self-end [&::-webkit-scrollbar]:hidden"
+			>
+				<span
+					id="works-filter-thumb"
+					aria-hidden="true"
+					class="pointer-events-none absolute top-1 left-0 z-0 h-[calc(100%-8px)] rounded-full bg-seg-on shadow-[0_2px_8px_-2px_rgba(17,31,52,0.16)] transition-[transform,width] duration-300 ease-brand motion-reduce:transition-none"
+				></span>
+				{
+					CATEGORIES.map((cat, idx) => (
+						<button
+							type="button"
+							data-filter={cat.key}
+							aria-pressed={idx === 0 ? "true" : "false"}
+							class="relative z-10 min-h-[36px] flex-none cursor-pointer rounded-full border-0 bg-transparent px-4 text-[0.9rem] font-medium tracking-[-0.01em] text-muted transition-colors duration-200 hover:bg-paper/65 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-inset aria-pressed:text-ink aria-pressed:hover:bg-transparent"
+						>
+							{cat.label}
+						</button>
+					))
+				}
+			</div>
+		</header>
+
+		<div
+			id="works-grid"
+			class="grid grid-cols-1 items-start gap-[clamp(14px,1.8vw,22px)] sm:grid-cols-2 lg:grid-cols-3"
+		>
+			{
+				WORKS.map((work, index) => {
+					const aspectClass = ASPECT_CLASS[work.aspect] ?? "aspect-[4/3]";
+					const cover = work.images[0];
+					const hasMultiple = work.images.length > 1;
+					const categoryLabel = CATEGORY_LABEL[work.category] ?? work.category;
+
+					return (
+						<figure
+							data-work-card
+							data-reveal="up"
+							data-index={index}
+							data-cat={work.category}
+							data-aspect={work.aspect}
+							data-photo-index="0"
+							class="group m-0 flex w-full cursor-pointer flex-col overflow-hidden rounded-[clamp(22px,2.4vw,28px)] border border-line/70 bg-paper text-ink shadow-[0_10px_28px_-22px_rgba(17,31,52,0.3)] transition duration-450 ease-brand hover:-translate-y-1.5 hover:border-accent/45 hover:shadow-[0_28px_50px_-28px_rgba(17,31,52,0.42)] has-[button:focus-visible]:outline-2 has-[button:focus-visible]:outline-offset-4 has-[button:focus-visible]:outline-ink active:scale-[0.985] motion-reduce:transition-none"
+						>
+							<figcaption class="border-b border-line/50 bg-paper px-[clamp(18px,2.2vw,24px)] pt-[clamp(18px,2.2vw,24px)] pb-4">
+								<span class="block text-[0.72rem] font-semibold tracking-[0.11em] text-accent-text uppercase">
+									{categoryLabel}
+								</span>
+								<h3 class="mt-1 text-[clamp(1.15rem,1.7vw,1.42rem)] leading-[1.15] tracking-[-0.03em] text-ink transition-colors duration-200 group-hover:text-accent-text">
+									<button
+										type="button"
+										aria-haspopup="dialog"
+										class="cursor-pointer border-0 bg-transparent p-0 text-left text-inherit focus-visible:outline-none"
+									>
+										{work.title}
+									</button>
+								</h3>
+								<p class="mt-1 text-[0.92rem] leading-[1.38] text-muted">
+									{work.meta}
+								</p>
+							</figcaption>
+
+							<div
+								class:list={[
+									"relative w-full overflow-hidden bg-art",
+									aspectClass,
+								]}
+							>
+								<Image
+									src={cover.src}
+									alt={cover.alt}
+									width={Math.min(960, cover.src.width)}
+									widths={[480, Math.min(960, cover.src.width)]}
+									sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+									format="webp"
+									quality={80}
+									loading="lazy"
+									decoding="async"
+									data-card-img
+									class="absolute inset-0 block size-full object-cover transition-transform duration-700 ease-brand group-hover:scale-105 motion-reduce:transition-none"
+								/>
+
+								{hasMultiple && (
+									<>
+										<span
+											data-card-counter
+											aria-live="polite"
+											class="pointer-events-none absolute top-3.5 left-3.5 z-10 rounded-full bg-navy/75 px-2.5 py-1 text-[0.75rem] font-medium tracking-[0.01em] text-bone backdrop-blur-md"
+										>
+											1 / {work.images.length}
+										</span>
+
+										<button
+											type="button"
+											data-card-nav="-1"
+											aria-label={`Foto anterior de ${work.title}`}
+											class="absolute top-1/2 left-2.5 z-10 grid size-9 -translate-y-1/2 cursor-pointer place-items-center rounded-full border-0 bg-paper/88 text-ink shadow-sm backdrop-blur-md transition duration-200 hover:scale-105 hover:bg-paper sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
+										>
+											<ChevronLeftIcon class="size-4.5" aria-hidden="true" />
+										</button>
+
+										<button
+											type="button"
+											data-card-nav="1"
+											aria-label={`Siguiente foto de ${work.title}`}
+											class="absolute top-1/2 right-2.5 z-10 grid size-9 -translate-y-1/2 cursor-pointer place-items-center rounded-full border-0 bg-paper/88 text-ink shadow-sm backdrop-blur-md transition duration-200 hover:scale-105 hover:bg-paper sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
+										>
+											<ChevronRightIcon class="size-4.5" aria-hidden="true" />
+										</button>
+
+										<div
+											class="absolute bottom-4 left-4 z-10 flex items-center gap-1.5 rounded-full bg-navy/55 px-2.5 py-1.5 backdrop-blur-md"
+											aria-hidden="true"
+										>
+											{work.images.map((_, dotIdx) => (
+												<span
+													data-card-dot={dotIdx}
+													data-active={dotIdx === 0 ? "true" : "false"}
+													class="size-1.5 rounded-full bg-bone/45 transition-all duration-200 data-[active=true]:w-4 data-[active=true]:bg-bone"
+												/>
+											))}
+										</div>
+									</>
+								)}
+
+								<span
+									aria-hidden="true"
+									class="pointer-events-none absolute right-4 bottom-4 z-10 grid size-[38px] place-items-center rounded-full bg-paper text-ink transition duration-450 ease-brand group-hover:rotate-90 group-hover:scale-110 group-hover:bg-accent group-hover:text-paper"
+								>
+									<PlusIcon class="size-4" />
+								</span>
+							</div>
+						</figure>
+					);
+				})
+			}
+		</div>
+	</div>
+
+	<!-- Full-width diagonal CTA ribbon -->
+	<div class="relative mt-[clamp(52px,7vw,88px)]">
+		<div
+			aria-hidden="true"
+			class="pointer-events-none absolute inset-0 translate-y-2 bg-accent/45 [clip-path:polygon(0_28px,100%_0,100%_calc(100%-28px),0_100%)] sm:[clip-path:polygon(0_44px,100%_0,100%_calc(100%-44px),0_100%)]"
+		></div>
+
+		<div
+			class="relative bg-navy py-18 text-bone [clip-path:polygon(0_28px,100%_0,100%_calc(100%-28px),0_100%)] sm:py-22 sm:[clip-path:polygon(0_44px,100%_0,100%_calc(100%-44px),0_100%)]"
+		>
+			<div
+				data-reveal="up"
+				class="wrap flex flex-wrap items-center justify-between gap-x-10 gap-y-6"
+			>
+				<p
+					class="font-display text-[clamp(1.85rem,3.8vw,2.85rem)] leading-[1.06] font-bold tracking-[-0.035em] text-bone"
+				>
+					¿Ya imaginas el tuyo?
+				</p>
+
+				<a
+					href={SITE.whatsappHref}
+					target="_blank"
+					rel="noopener noreferrer"
+					class="group inline-flex min-h-[54px] items-center gap-4 rounded-full bg-bone py-1.5 pr-2 pl-7 text-[1.125rem] font-semibold tracking-[-0.02em] text-navy no-underline shadow-[0_12px_28px_-12px_rgba(0,0,0,0.45)] transition duration-300 ease-brand hover:-translate-y-0.5 hover:bg-paper hover:shadow-[0_18px_36px_-12px_rgba(0,0,0,0.55)] active:scale-97"
+				>
+					<span>Pedir cotización</span>
+					<span
+						aria-hidden="true"
+						class="grid size-[38px] place-items-center rounded-full bg-accent text-paper transition-colors duration-200 group-hover:bg-accent-text"
+					>
+						<ArrowUpRightIcon
+							class="size-4.5 transition-transform duration-300 ease-brand group-hover:rotate-45"
+						/>
+					</span>
+				</a>
+			</div>
+		</div>
+	</div>
+</section>
+
+<!-- Responsive lightbox dialog (edge-to-edge bottom sheet on mobile, centered modal on tablet/desktop) -->
+<dialog
+	id="works-lightbox"
+	aria-labelledby="lb-title"
+	class="fixed inset-x-0 top-auto bottom-0 m-0 max-h-[92dvh] w-full max-w-full overflow-hidden overscroll-contain rounded-t-[26px] border-0 bg-paper p-0 text-ink shadow-2xl backdrop:bg-black/60 backdrop:backdrop-blur-[12px] open:animate-[sheetIn_0.32s_var(--ease-brand)] motion-reduce:open:animate-none sm:inset-0 sm:m-auto sm:max-h-[90dvh] sm:w-[min(92vw,720px)] sm:rounded-[26px] lg:w-[min(92vw,920px)]"
+>
+	<div class="flex max-h-[92dvh] flex-col overflow-hidden sm:max-h-[90dvh]">
+		<!-- Compact modal top bar (always predictable on any screen size, never overlaps photo) -->
+		<div
+			class="flex flex-none items-center justify-between gap-3 border-b border-line/65 bg-paper px-4 py-3 sm:px-6 sm:py-3.5"
+		>
+			<div class="flex min-w-0 items-center gap-2">
+				<span
+					id="lb-category"
+					class="text-[0.72rem] font-semibold tracking-[0.11em] text-accent-text uppercase"
+				></span>
+				<span
+					id="lb-photo-counter"
+					hidden
+					class="rounded-full bg-seg-bg px-2.5 py-0.5 text-[0.75rem] font-medium text-ink"
+				></span>
+			</div>
+
+			<button
+				id="lb-close"
+				type="button"
+				aria-label="Cerrar galería"
+				class="grid size-10 flex-none cursor-pointer place-items-center rounded-full border-0 bg-seg-bg text-ink transition duration-200 hover:scale-105 hover:bg-line"
+			>
+				<CloseIcon class="size-4.5" aria-hidden="true" />
+			</button>
+		</div>
+
+		<!-- Scroll-safe body for short/landscape mobile viewports -->
+		<div class="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain">
+			<!-- Image stage: hugs landscape photos tightly (no huge blank bars), caps tall portraits cleanly -->
+			<div
+				id="lb-stage"
+				class="relative flex w-full flex-none touch-pan-y items-center justify-center overflow-hidden bg-mist select-none"
+			>
+				<button
+					id="lb-photo-prev"
+					type="button"
+					hidden
+					aria-label="Foto anterior de este trabajo"
+					class="absolute top-1/2 left-2.5 z-10 grid size-10 -translate-y-1/2 cursor-pointer place-items-center rounded-full border-0 bg-paper/92 text-navy shadow-md backdrop-blur-md transition duration-200 hover:scale-105 hover:bg-paper sm:left-4 sm:size-11"
+				>
+					<ChevronLeftIcon class="size-5" aria-hidden="true" />
+				</button>
+
+				<div
+					id="lb-art"
+					class="flex max-h-[56dvh] w-full items-center justify-center sm:max-h-[58dvh] lg:max-h-[64dvh]"
+				></div>
+
+				<button
+					id="lb-photo-next"
+					type="button"
+					hidden
+					aria-label="Siguiente foto de este trabajo"
+					class="absolute top-1/2 right-2.5 z-10 grid size-10 -translate-y-1/2 cursor-pointer place-items-center rounded-full border-0 bg-paper/92 text-navy shadow-md backdrop-blur-md transition duration-200 hover:scale-105 hover:bg-paper sm:right-4 sm:size-11"
+				>
+					<ChevronRightIcon class="size-5" aria-hidden="true" />
+				</button>
+			</div>
+
+			<!-- Multi-angle thumbnails strip (shown only when project has > 1 photo) -->
+			<div
+				id="lb-thumbs"
+				hidden
+				role="tablist"
+				aria-label="Ángulos del proyecto"
+				class="flex flex-none items-center justify-center gap-2 overflow-x-auto border-y border-line/65 bg-paper px-4 py-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+			></div>
+		</div>
+
+		<!-- Modal footer: title, meta & project-to-project navigation -->
+		<div
+			class="flex flex-none flex-col gap-3 border-t border-line/65 bg-paper px-4 pt-3.5 pb-[max(1rem,env(safe-area-inset-bottom))] sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:px-6 sm:py-4.5"
+		>
+			<div class="min-w-0">
+				<p
+					id="lb-title"
+					class="font-display text-[1.25rem] leading-[1.12] font-bold tracking-[-0.03em] text-ink sm:text-[1.5rem]"
+				></p>
+				<p id="lb-meta" class="mt-0.5 text-[0.9rem] leading-[1.35] text-muted sm:text-[0.95rem]"></p>
+			</div>
+
+			<div class="flex flex-none items-center justify-between gap-2 sm:justify-end">
+				<span id="lb-project-pos" class="mr-1 text-xs font-medium text-muted"></span>
+				<div class="flex items-center gap-2">
+					<button
+						id="lb-prev"
+						type="button"
+						aria-label="Trabajo anterior"
+						class="grid size-10 cursor-pointer place-items-center rounded-full border-0 bg-seg-bg text-ink transition duration-200 hover:scale-105 hover:bg-line sm:size-11"
+					>
+						<ChevronLeftIcon class="size-5" aria-hidden="true" />
+					</button>
+					<button
+						id="lb-next"
+						type="button"
+						aria-label="Trabajo siguiente"
+						class="grid size-10 cursor-pointer place-items-center rounded-full border-0 bg-seg-bg text-ink transition duration-200 hover:scale-105 hover:bg-line sm:size-11"
+					>
+						<ChevronRightIcon class="size-5" aria-hidden="true" />
+					</button>
+				</div>
+			</div>
+		</div>
+	</div>
+</dialog>
+
+<script
+	id="works-gallery-data"
+	type="application/json"
+	is:inline
+	set:html={JSON.stringify(galleryData)}
+/>
+
+<script>
+	interface GalleryPhoto {
+		src: string;
+		width: number | string;
+		height: number | string;
+		alt: string;
+	}
+
+	interface GalleryWork {
+		title: string;
+		meta: string;
+		category: string;
+		categoryLabel: string;
+		images: GalleryPhoto[];
+	}
+
+	const filterBar = document.getElementById("works-filter");
+	const thumb = document.getElementById("works-filter-thumb");
+	const grid = document.getElementById("works-grid");
+	const dataNode = document.getElementById("works-gallery-data");
+	const dialog = document.getElementById("works-lightbox") as HTMLDialogElement | null;
+	const lbStage = document.getElementById("lb-stage");
+	const lbArt = document.getElementById("lb-art");
+	const lbCategory = document.getElementById("lb-category");
+	const lbTitle = document.getElementById("lb-title");
+	const lbMeta = document.getElementById("lb-meta");
+	const lbClose = document.getElementById("lb-close");
+	const lbPrev = document.getElementById("lb-prev");
+	const lbNext = document.getElementById("lb-next");
+	const lbPhotoPrev = document.getElementById("lb-photo-prev");
+	const lbPhotoNext = document.getElementById("lb-photo-next");
+	const lbPhotoCounter = document.getElementById("lb-photo-counter");
+	const lbThumbs = document.getElementById("lb-thumbs");
+	const lbProjectPos = document.getElementById("lb-project-pos");
+
+	const worksData: GalleryWork[] = dataNode?.textContent
+		? JSON.parse(dataNode.textContent)
+		: [];
+
+	if (filterBar && thumb && grid && worksData.length > 0) {
+		const buttons = [...filterBar.querySelectorAll<HTMLButtonElement>("button[data-filter]")];
+		const allCards = [...grid.querySelectorAll<HTMLElement>("[data-work-card]")];
+		let currentCategory = "todos";
+
+		const getAspectWeight = (card: HTMLElement) => {
+			const [w = 4, h = 3] = (card.dataset.aspect ?? "4/3").split("/").map(Number);
+			return h / w + 0.32;
+		};
+
+		const getTargetColumns = () => {
+			if (window.innerWidth >= 1024) return 3;
+			if (window.innerWidth >= 640) return 2;
+			return 1;
+		};
+
+		const layoutMasonry = () => {
+			const visibleCards = allCards.filter(
+				(card) => currentCategory === "todos" || card.dataset.cat === currentCategory
+			);
+			const colCount = Math.max(1, Math.min(getTargetColumns(), visibleCards.length));
+
+			grid.style.gridTemplateColumns = `repeat(${colCount}, minmax(0, 1fr))`;
+
+			const columns = Array.from({ length: colCount }, () => {
+				const col = document.createElement("div");
+				col.className = "flex flex-col gap-[clamp(14px,1.8vw,22px)] min-w-0";
+				return col;
+			});
+			const heights = new Array<number>(colCount).fill(0);
+
+			for (const card of allCards) {
+				card.hidden = true;
+			}
+
+			for (const card of visibleCards) {
+				let shortest = 0;
+				for (let i = 1; i < colCount; i++) {
+					if (heights[i] < heights[shortest]) shortest = i;
+				}
+				card.hidden = false;
+				columns[shortest].appendChild(card);
+				heights[shortest] += getAspectWeight(card);
+			}
+
+			grid.replaceChildren(...columns);
+		};
+
+		const moveThumb = () => {
+			const active = filterBar.querySelector<HTMLButtonElement>('button[aria-pressed="true"]');
+			if (!active) return;
+			thumb.style.width = `${active.offsetWidth}px`;
+			thumb.style.transform = `translateX(${active.offsetLeft}px)`;
+
+			if (filterBar.scrollWidth > filterBar.clientWidth + 4) {
+				const leftEdge = active.offsetLeft;
+				const rightEdge = leftEdge + active.offsetWidth;
+				const viewLeft = filterBar.scrollLeft;
+				const viewRight = viewLeft + filterBar.clientWidth;
+
+				if (leftEdge < viewLeft || rightEdge > viewRight) {
+					filterBar.scrollTo({ left: Math.max(0, leftEdge - 24), behavior: "smooth" });
+				}
+			}
+		};
+
+		const applyFilter = (category: string) => {
+			currentCategory = category;
+			for (const btn of buttons) {
+				btn.setAttribute("aria-pressed", String(btn.dataset.filter === category));
+			}
+			layoutMasonry();
+			moveThumb();
+		};
+
+		// Update the displayed angle inside a specific card
+		const setCardPhoto = (card: HTMLElement, nextPhotoIndex: number) => {
+			const workIndex = Number(card.dataset.index ?? 0);
+			const work = worksData[workIndex];
+			if (!work || work.images.length <= 1) return;
+
+			const total = work.images.length;
+			const safeIdx = ((nextPhotoIndex % total) + total) % total;
+			const photo = work.images[safeIdx];
+
+			card.dataset.photoIndex = String(safeIdx);
+
+			const img = card.querySelector<HTMLImageElement>("[data-card-img]");
+			if (img && photo) {
+				img.removeAttribute("srcset");
+				img.src = photo.src;
+				img.alt = photo.alt;
+			}
+
+			const counter = card.querySelector<HTMLElement>("[data-card-counter]");
+			if (counter) counter.textContent = `${safeIdx + 1} / ${total}`;
+
+			for (const dot of card.querySelectorAll<HTMLElement>("[data-card-dot]")) {
+				dot.dataset.active = String(Number(dot.dataset.cardDot) === safeIdx);
+			}
+		};
+
+		for (const btn of buttons) {
+			btn.addEventListener("click", () => applyFilter(btn.dataset.filter ?? "todos"));
+		}
+
+		let lastColCount = 0;
+		let resizeRafId = 0;
+		layoutMasonry();
+		lastColCount = Math.max(1, Math.min(getTargetColumns(), allCards.length));
+		moveThumb();
+		window.addEventListener(
+			"resize",
+			() => {
+				if (resizeRafId) return;
+				resizeRafId = requestAnimationFrame(() => {
+					resizeRafId = 0;
+					const nextColCount = getTargetColumns();
+					if (nextColCount !== lastColCount) {
+						lastColCount = nextColCount;
+						layoutMasonry();
+					}
+					moveThumb();
+				});
+			},
+			{ passive: true }
+		);
+		document.fonts?.ready.then(moveThumb);
+
+		if (dialog && lbStage && lbArt && lbTitle && lbMeta) {
+			let currentWorkIndex = 0;
+			let currentPhotoIndex = 0;
+			let lastTrigger: HTMLElement | null = null;
+
+			const getVisibleIndices = () =>
+				allCards
+					.filter((card) => !card.hidden)
+					.map((card) => Number(card.dataset.index ?? 0));
+
+			const renderPhoto = (work: GalleryWork, photoIdx: number) => {
+				const total = work.images.length;
+				currentPhotoIndex = ((photoIdx % total) + total) % total;
+				const photo = work.images[currentPhotoIndex];
+
+				const img = document.createElement("img");
+				img.src = photo.src;
+				img.alt = photo.alt;
+				img.width = Number(photo.width) || 960;
+				img.height = Number(photo.height) || 960;
+				img.loading = "eager";
+				img.decoding = "async";
+				img.draggable = false;
+				img.className =
+					"block h-auto max-h-[56dvh] w-auto max-w-full object-contain animate-[fadeIn_0.22s_ease-out] sm:max-h-[58dvh] lg:max-h-[64dvh]";
+				lbArt.replaceChildren(img);
+
+				const hasMulti = total > 1;
+				if (lbPhotoPrev) lbPhotoPrev.hidden = !hasMulti;
+				if (lbPhotoNext) lbPhotoNext.hidden = !hasMulti;
+				if (lbPhotoCounter) {
+					lbPhotoCounter.hidden = !hasMulti;
+					lbPhotoCounter.textContent = `${currentPhotoIndex + 1} / ${total}`;
+				}
+
+				if (lbThumbs) {
+					for (const btn of lbThumbs.querySelectorAll<HTMLButtonElement>("button[data-thumb-idx]")) {
+						const isActive = Number(btn.dataset.thumbIdx) === currentPhotoIndex;
+						btn.setAttribute("aria-selected", String(isActive));
+						btn.dataset.active = String(isActive);
+					}
+				}
+
+				// Keep the underlying card synced with the selected angle
+				const card = allCards[currentWorkIndex];
+				if (card && hasMulti) {
+					setCardPhoto(card, currentPhotoIndex);
+				}
+
+				// Preload next angle silently for instant switching
+				if (hasMulti) {
+					const nextPhoto = work.images[(currentPhotoIndex + 1) % total];
+					const preload = new window.Image();
+					preload.src = nextPhoto.src;
+				}
+			};
+
+			const renderProject = (workIdx: number, startPhotoIdx = 0) => {
+				const work = worksData[workIdx];
+				if (!work) return;
+
+				currentWorkIndex = workIdx;
+				if (lbCategory) lbCategory.textContent = work.categoryLabel;
+				lbTitle.textContent = work.title;
+				lbMeta.textContent = work.meta;
+
+				const visible = getVisibleIndices();
+				const pos = visible.indexOf(workIdx);
+				if (lbProjectPos) {
+					lbProjectPos.textContent =
+						visible.length > 1 ? `Proyecto ${pos + 1} de ${visible.length}` : "";
+				}
+
+				if (lbThumbs) {
+					lbThumbs.replaceChildren();
+					const hasMulti = work.images.length > 1;
+					lbThumbs.hidden = !hasMulti;
+
+					if (hasMulti) {
+						work.images.forEach((photo, idx) => {
+							const btn = document.createElement("button");
+							btn.type = "button";
+							btn.role = "tab";
+							btn.dataset.thumbIdx = String(idx);
+							btn.dataset.active = String(idx === startPhotoIdx);
+							btn.setAttribute("aria-selected", String(idx === startPhotoIdx));
+							btn.setAttribute("aria-label", `Ver foto ${idx + 1} de ${work.images.length}`);
+							btn.className =
+								"size-12 flex-none cursor-pointer overflow-hidden rounded-xl border-2 border-transparent bg-art p-0 opacity-65 transition duration-200 hover:opacity-100 data-[active=true]:border-accent data-[active=true]:opacity-100 sm:size-14";
+
+							const thumbImg = document.createElement("img");
+							thumbImg.src = photo.src;
+							thumbImg.alt = "";
+							thumbImg.loading = "lazy";
+							thumbImg.decoding = "async";
+							thumbImg.className = "block size-full object-cover";
+
+							btn.appendChild(thumbImg);
+							btn.addEventListener("click", () => renderPhoto(work, idx));
+							lbThumbs.appendChild(btn);
+						});
+					}
+				}
+
+				renderPhoto(work, startPhotoIdx);
+			};
+
+			const stepProject = (delta: number) => {
+				const visible = getVisibleIndices();
+				if (visible.length === 0) return;
+				const pos = Math.max(0, visible.indexOf(currentWorkIndex));
+				const nextWorkIdx = visible[(pos + delta + visible.length) % visible.length];
+				renderProject(nextWorkIdx, 0);
+			};
+
+			const stepPhoto = (delta: number, wrapToProject = false) => {
+				const work = worksData[currentWorkIndex];
+				if (!work) return;
+
+				const nextIdx = currentPhotoIndex + delta;
+				if (wrapToProject && (nextIdx < 0 || nextIdx >= work.images.length)) {
+					stepProject(delta);
+					return;
+				}
+				renderPhoto(work, nextIdx);
+			};
+
+			grid.addEventListener("click", (event) => {
+				const target = event.target as Element;
+				const card = target.closest<HTMLElement>("[data-work-card]");
+				if (!card) return;
+
+				// In-card angle navigation arrows
+				const navBtn = target.closest<HTMLButtonElement>("[data-card-nav]");
+				if (navBtn) {
+					event.stopPropagation();
+					const delta = Number(navBtn.dataset.cardNav ?? 0);
+					const cur = Number(card.dataset.photoIndex ?? 0);
+					setCardPhoto(card, cur + delta);
+					return;
+				}
+
+				// Open lightbox at the angle currently shown on the card
+				lastTrigger = card.querySelector<HTMLElement>("button");
+				const workIdx = Number(card.dataset.index ?? 0);
+				const photoIdx = Number(card.dataset.photoIndex ?? 0);
+				renderProject(workIdx, photoIdx);
+
+				if (!dialog.open) {
+					dialog.showModal();
+					document.body.classList.add("lock");
+				}
+			});
+
+			dialog.addEventListener("close", () => {
+				document.body.classList.remove("lock");
+				lastTrigger?.focus();
+			});
+
+			lbClose?.addEventListener("click", () => dialog.close());
+			lbPrev?.addEventListener("click", () => stepProject(-1));
+			lbNext?.addEventListener("click", () => stepProject(1));
+			lbPhotoPrev?.addEventListener("click", () => stepPhoto(-1));
+			lbPhotoNext?.addEventListener("click", () => stepPhoto(1));
+
+			dialog.addEventListener("click", (event) => {
+				if (event.target === dialog) dialog.close();
+			});
+
+			dialog.addEventListener("keydown", (event) => {
+				if (event.key === "ArrowRight") {
+					event.preventDefault();
+					stepPhoto(1, true);
+				} else if (event.key === "ArrowLeft") {
+					event.preventDefault();
+					stepPhoto(-1, true);
+				}
+			});
+
+			// Touch / pointer swipe on the image stage for mobile & tablets
+			let pointerStartX = 0;
+			let pointerStartY = 0;
+			lbStage.addEventListener("pointerdown", (event) => {
+				if ((event.target as Element).closest("button")) return;
+				pointerStartX = event.clientX;
+				pointerStartY = event.clientY;
+			});
+			lbStage.addEventListener("pointerup", (event) => {
+				if (!pointerStartX && !pointerStartY) return;
+				const dx = event.clientX - pointerStartX;
+				const dy = event.clientY - pointerStartY;
+				pointerStartX = 0;
+				pointerStartY = 0;
+
+				if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+					stepPhoto(dx < 0 ? 1 : -1, true);
+				}
+			});
+		}
+	}
+</script>

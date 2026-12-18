@@ -1,0 +1,166 @@
+@import "tailwindcss";
+
+@theme {
+  --color-navy: #111F34;
+  --color-navy-hover: #24324D;
+  --color-bone: #FBFBFA;
+
+  --color-paper: #FFFFFF;
+  --color-mist: #F6F5F2;
+  --color-tile: #F6F5F2;
+  --color-tile-alt: #EBE8E1;
+  --color-art: #ECE9E2;
+
+  --color-accent: #B7733F;
+  --color-accent-text: #8F5428;
+  --color-accent-light: #DDA06B;
+
+  --color-ink: #111F34;
+  --color-muted: #4F586C;
+  --color-slate: #4F586C;
+  --color-tile-alt-ink: #111F34;
+  --color-tile-alt-muted: #4F586C;
+
+  --color-line: rgba(17, 31, 52, 0.16);
+  --color-seg-bg: rgba(17, 31, 52, 0.06);
+  --color-seg-on: #FFFFFF;
+  --color-nav-bg: rgba(255, 255, 255, 0.8);
+
+  --color-btn-bg: #111F34;
+  --color-btn-fg: #FBFBFA;
+  --color-btn-bg-hover: #24324D;
+
+  --ease-brand: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@theme inline {
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", var(--font-inter), "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", var(--font-inter), "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+:root {
+  color-scheme: light;
+  --gutter: clamp(16px, 4vw, 40px);
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: calc(72px + env(safe-area-inset-top, 0px));
+    -webkit-text-size-adjust: 100%;
+    scrollbar-gutter: stable;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    line-height: 1.47;
+    letter-spacing: -0.022em;
+    font-optical-sizing: auto;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+
+  body.lock {
+    overflow: hidden;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    line-height: 1.05;
+  }
+
+  address {
+    font-style: normal;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background-color: var(--color-accent);
+    color: #ffffff;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
+
+@utility wrap {
+  width: min(1240px, 100% - 2 * var(--gutter));
+  margin-inline: auto;
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.94);
+  }
+}
+
+@keyframes sheetIn {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.98);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+}
+
+/* LCP-safe entrance for Hero image (transform-only, stays opacity: 1 on frame 0) */
+@keyframes heroChairIn {
+  from {
+    transform: translate3d(0, 14px, 0) scale(0.975);
+  }
+}
+
+/* Lightweight scroll-reveal states (active only when JS + motion allowed) */
+.js-reveal [data-reveal]:not([data-reveal-state="done"]) {
+  opacity: 0;
+  transform: translate3d(0, var(--reveal-y, 20px), 0) scale(var(--reveal-scale, 1));
+  will-change: opacity, transform;
+}
+
+.js-reveal [data-reveal="fade"]:not([data-reveal-state="done"]) {
+  --reveal-y: 0px;
+}
+
+.js-reveal [data-reveal="scale"]:not([data-reveal-state="done"]) {
+  --reveal-y: 16px;
+  --reveal-scale: 0.96;
+}
+
+.js-reveal [data-reveal][data-reveal-state="in"] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition:
+    opacity var(--reveal-duration, 620ms) var(--ease-brand) var(--reveal-delay, 0ms),
+    transform var(--reveal-duration, 620ms) var(--ease-brand) var(--reveal-delay, 0ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js-reveal [data-reveal]:not([data-reveal-state="done"]) {
+    opacity: 1;
+    transform: none;
+    will-change: auto;
+    transition: none;
+  }
+}
